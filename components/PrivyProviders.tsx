@@ -17,7 +17,7 @@ export function PrivyProviders({ children }: { children: React.ReactNode }) {
         appearance: {
           theme: "dark",
           accentColor: "#ccff00",
-          logo: "/brand/ponsid-wordmark-dark.png",
+          logo: "/brand/ponsid-wordmark-transparent.png",
           landingHeader: "Connect to PonsID",
           showWalletLoginFirst: true,
           walletChainType: "ethereum-only",
