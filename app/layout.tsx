@@ -15,21 +15,21 @@ export const metadata: Metadata = {
   metadataBase: new URL(config.siteUrl),
   title: `PonsID · .${config.suffix} names on ${config.chain.name}`,
   description,
-  icons: { icon: "/icon.svg", apple: "/brand/ponsid-avatar-x.png" },
+  icons: { icon: [{ url: "/icon.svg?v=2", type: "image/svg+xml" }], apple: "/brand/ponsid-avatar-x.png?v=2" },
   openGraph: {
     type: "website",
     url: config.siteUrl,
     siteName: "PonsID",
     title: "PonsID · Your name on Robinhood Chain",
     description,
-    images: [{ url: "/brand/ponsid-og.png", width: 1200, height: 630, alt: "PonsID" }],
+    images: [{ url: "/brand/ponsid-og.png?v=2", width: 1200, height: 630, alt: "PonsID" }],
   },
   twitter: {
     card: "summary_large_image",
     ...(config.x.handle ? { site: `@${config.x.handle}`, creator: `@${config.x.handle}` } : {}),
     title: "PonsID · Your name on Robinhood Chain",
     description,
-    images: ["/brand/ponsid-og.png"],
+    images: ["/brand/ponsid-og.png?v=2"],
   },
 };
 
