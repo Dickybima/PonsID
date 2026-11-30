@@ -1,72 +1,72 @@
 # PonsID
 
-Name service **`.pons`** di **Robinhood Chain** (mainnet, Chain ID `4663`).
-Daftarkan nama seperti `kamu.pons` yang menunjuk ke alamat wallet, jadikan primary name, dan simpan profil on-chain.
+The **`.pons`** name service on **Robinhood Chain** (mainnet, Chain ID `4663`).
+Register a name like `you.pons` that points to your wallet address, set it as your primary name, and store an on-chain profile.
 
-## Isi repo
+## What's in this repo
 
-| Folder | Isi |
+| Folder | Contents |
 | --- | --- |
-| `contracts/PonsID.sol` | Smart contract (ERC-721). Registrasi, perpanjangan, resolve nama → alamat, primary name (alamat → nama), text record, metadata/gambar NFT on-chain. |
-| `test/` | Unit test Hardhat. |
-| `scripts/deploy.js` | Deploy kontrak dan otomatis menulis alamatnya ke `web/config.js`. |
-| `web/` | Website statis (HTML/CSS/JS + ethers v6). Bisa di-host di mana saja: Vercel, Netlify, GitHub Pages, Cloudflare Pages. |
+| `contracts/PonsID.sol` | Smart contract (ERC-721). Registration, renewal, name → address resolution, primary name (address → name), text records, and fully on-chain NFT metadata and artwork. |
+| `test/` | Hardhat unit tests. |
+| `scripts/deploy.js` | Deploys the contract and writes its address into `web/config.js`. |
+| `web/` | Static website (HTML/CSS/JS + ethers v6). Host it anywhere: Vercel, Netlify, GitHub Pages, Cloudflare Pages. |
 
-## Aturan nama & harga
+## Name rules & pricing
 
-- Karakter: `a-z`, `0-9`, `-` (tidak di awal/akhir), 1–32 karakter.
-- Durasi 1–10 tahun, bisa diperpanjang siapa saja. Masa tenggang 30 hari setelah kedaluwarsa.
-- Harga default per tahun (bisa diubah owner lewat `setPrices`):
+- Characters: `a-z`, `0-9`, `-` (not at the start or end), 1–32 characters.
+- Register for 1–10 years; anyone can renew any name. 30-day grace period after expiry.
+- Default yearly prices (the owner can change them with `setPrices`):
 
-| Panjang | Harga/tahun |
+| Length | Price / year |
 | --- | --- |
-| 1 karakter | 0.05 ETH |
-| 2 karakter | 0.02 ETH |
-| 3 karakter | 0.005 ETH |
-| 4 karakter | 0.002 ETH |
-| 5+ karakter | 0.0005 ETH |
+| 1 character | 0.05 ETH |
+| 2 characters | 0.02 ETH |
+| 3 characters | 0.005 ETH |
+| 4 characters | 0.002 ETH |
+| 5+ characters | 0.0005 ETH |
 
-## Cara menjalankan
+## Getting started
 
 ```bash
 npm install
 npm test
 ```
 
-> Jika komputer tidak bisa mengunduh compiler Solidity, jalankan dengan `USE_SOLCJS=1 npm test` (memakai compiler dari paket npm `solc`).
+> If your machine can't download the Solidity compiler, run `USE_SOLCJS=1 npm test` to use the compiler from the `solc` npm package instead.
 
-### Deploy ke Robinhood Chain mainnet
+### Deploy to Robinhood Chain mainnet
 
-1. Salin `.env.example` ke `.env`, isi `PRIVATE_KEY` wallet deployer (wallet ini jadi owner kontrak dan penerima hasil penjualan). Wallet butuh sedikit ETH di Robinhood Chain untuk gas.
+1. Copy `.env.example` to `.env` and set `PRIVATE_KEY` for the deployer wallet. This wallet becomes the contract owner and receives registration fees. It needs a little ETH on Robinhood Chain for gas.
 2. Deploy:
 
 ```bash
 npm run deploy:mainnet
 ```
 
-3. (Opsional) Verifikasi di Blockscout:
+3. (Optional) Verify on Blockscout:
 
 ```bash
-npx hardhat verify --network robinhood <ALAMAT_KONTRAK> <ALAMAT_OWNER>
+npx hardhat verify --network robinhood <CONTRACT_ADDRESS> <OWNER_ADDRESS>
 ```
 
-Untuk uji coba dulu di testnet (Chain ID `46630`, faucet: faucet.testnet.chain.robinhood.com) pakai `npm run deploy:testnet`, lalu ubah `chain` di `web/config.js` ke data testnet.
+To try it on testnet first (Chain ID `46630`, faucet: faucet.testnet.chain.robinhood.com), run `npm run deploy:testnet` and change `chain` in `web/config.js` to the testnet values.
 
-### Menjalankan website
+### Run the website
 
 ```bash
 npm run dev
 ```
 
-Buka http://localhost:3000. Untuk produksi, upload isi folder `web/` ke hosting statis mana saja.
+Open http://localhost:3000. For production, upload the contents of `web/` to any static host.
 
-### Fungsi admin (owner)
+### Owner functions
 
-- `setPrices([p1, p2, p3, p4, p5])` — harga per tahun dalam wei.
-- `setRegistrationOpen(bool)` — buka/tutup pendaftaran.
-- `withdraw(address)` — tarik ETH hasil pendaftaran.
+- `setPrices([p1, p2, p3, p4, p5])` — yearly prices in wei.
+- `setRegistrationOpen(bool)` — open or close registration.
+- `withdraw(address)` — withdraw the ETH collected from registrations.
 
-## Jaringan
+## Network
 
 | | Mainnet |
 | --- | --- |
@@ -75,4 +75,4 @@ Buka http://localhost:3000. Untuk produksi, upload isi folder `web/` ke hosting 
 | Explorer | https://robinhoodchain.blockscout.com |
 | Gas token | ETH |
 
-RPC publik dibatasi rate limit; untuk trafik besar ganti `rpcUrls` di `web/config.js` dengan RPC Alchemy/QuickNode.
+The public RPC is rate limited; for heavy traffic, replace `rpcUrls` in `web/config.js` with an Alchemy or QuickNode RPC.

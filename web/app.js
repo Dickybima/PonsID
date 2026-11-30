@@ -5,7 +5,7 @@
   const CHAIN = CFG.chain;
   const EXPLORER = CHAIN.blockExplorerUrls[0];
   const TEXT_KEYS = [
-    ["avatar", "Avatar (URL gambar)"],
+    ["avatar", "Avatar (image URL)"],
     ["description", "Bio"],
     ["com.twitter", "X / Twitter"],
     ["url", "Website"],
@@ -42,13 +42,13 @@
     "error RegistrationClosed()",
   ];
   const ERR_MSG = {
-    InvalidName: "Nama tidak valid.",
-    NotAvailable: "Nama sudah dipakai.",
-    InvalidDuration: "Durasi harus 1–10 tahun.",
-    InsufficientPayment: "Pembayaran kurang.",
-    NotAuthorized: "Kamu bukan pemilik nama ini.",
-    Expired: "Nama sudah kedaluwarsa.",
-    RegistrationClosed: "Pendaftaran sedang ditutup.",
+    InvalidName: "Invalid name.",
+    NotAvailable: "Name is already taken.",
+    InvalidDuration: "Duration must be 1–10 years.",
+    InsufficientPayment: "Insufficient payment.",
+    NotAuthorized: "You are not the owner of this name.",
+    Expired: "This name has expired.",
+    RegistrationClosed: "Registration is currently closed.",
   };
 
   const $ = (id) => document.getElementById(id);
@@ -66,7 +66,7 @@
     return `${n < 0.0001 ? s : n.toLocaleString("en-US", { maximumFractionDigits: 5 })} ETH`;
   };
   const fmtDate = (ts) =>
-    new Date(Number(ts) * 1000).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+    new Date(Number(ts) * 1000).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
   const esc = (s) =>
     String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const safeUrl = (u) => (/^https?:\/\//i.test(u) ? u : "");
@@ -82,11 +82,11 @@
     if (ms) toastTimer = setTimeout(() => (t.hidden = true), ms);
   }
   function errMsg(e) {
-    if (e?.code === "ACTION_REJECTED" || e?.info?.error?.code === 4001) return "Transaksi dibatalkan.";
+    if (e?.code === "ACTION_REJECTED" || e?.info?.error?.code === 4001) return "Transaction rejected.";
     const name = e?.revert?.name;
     if (name && ERR_MSG[name]) return ERR_MSG[name];
-    if (e?.code === "INSUFFICIENT_FUNDS") return "Saldo ETH tidak cukup.";
-    return e?.shortMessage || e?.message || "Terjadi kesalahan.";
+    if (e?.code === "INSUFFICIENT_FUNDS") return "Insufficient ETH balance.";
+    return e?.shortMessage || e?.message || "Something went wrong.";
   }
   function openModal(html) {
     $("modalBody").innerHTML = html;
@@ -134,7 +134,7 @@
 
   async function connect() {
     if (!window.ethereum) {
-      toast('Wallet tidak ditemukan. Install <a href="https://metamask.io" target="_blank" rel="noopener">MetaMask</a> atau wallet EVM lain.', "error");
+      toast('No wallet found. Install <a href="https://metamask.io" target="_blank" rel="noopener">MetaMask</a> or another EVM wallet.', "error");
       return false;
     }
     try {
@@ -149,7 +149,7 @@
   }
 
   async function writer() {
-    if (!hasContract) throw new Error("Kontrak belum di-deploy.");
+    if (!hasContract) throw new Error("The contract hasn't been deployed yet.");
     if (!state.account && !(await connect())) throw { code: "ACTION_REJECTED" };
     if (!state.chainOk) {
       await ensureChain();
@@ -161,11 +161,11 @@
   async function sendTx(fn, label) {
     try {
       const c = await writer();
-      toast(`⏳ Konfirmasi di wallet: ${esc(label)}…`, "", 0);
+      toast(`⏳ Confirm in your wallet: ${esc(label)}…`, "", 0);
       const tx = await fn(c);
-      toast(`⏳ Menunggu konfirmasi… <a href="${EXPLORER}/tx/${tx.hash}" target="_blank" rel="noopener">lihat tx</a>`, "", 0);
+      toast(`⏳ Waiting for confirmation… <a href="${EXPLORER}/tx/${tx.hash}" target="_blank" rel="noopener">view tx</a>`, "", 0);
       await tx.wait();
-      toast(`✅ Berhasil: ${esc(label)}. <a href="${EXPLORER}/tx/${tx.hash}" target="_blank" rel="noopener">lihat tx</a>`, "ok", 7000);
+      toast(`✅ Success: ${esc(label)}. <a href="${EXPLORER}/tx/${tx.hash}" target="_blank" rel="noopener">view tx</a>`, "ok", 7000);
       refreshWallet();
       return true;
     } catch (e) {
@@ -184,20 +184,20 @@
     hint.classList.remove("error");
     if (!label) return (box.hidden = true);
     if (!validLabel(label)) {
-      hint.textContent = "Nama hanya boleh huruf kecil a–z, angka 0–9, dan tanda hubung (tidak di awal/akhir), maks. 32 karakter.";
+      hint.textContent = "Names may only contain lowercase a–z, 0–9 and hyphens (not at the start or end), max 32 characters.";
       hint.classList.add("error");
       box.hidden = true;
       return;
     }
-    hint.textContent = "Huruf kecil a–z, angka 0–9, dan tanda hubung (-). Maks. 32 karakter.";
+    hint.textContent = "Lowercase letters a–z, numbers 0–9 and hyphens (-). Max 32 characters.";
     if (!reader) {
       box.hidden = false;
-      box.innerHTML = `<div class="result-head"><span class="result-name">${esc(label)}.pons</span></div><p class="muted">Kontrak belum di-deploy, jadi ketersediaan belum bisa dicek.</p>`;
+      box.innerHTML = `<div class="result-head"><span class="result-name">${esc(label)}.pons</span></div><p class="muted">The contract hasn't been deployed yet, so availability can't be checked.</p>`;
       return;
     }
     const seq = ++searchSeq;
     box.hidden = false;
-    box.innerHTML = `<div class="result-head"><span class="result-name">${esc(label)}.pons</span><span class="badge muted">Mengecek…</span></div>`;
+    box.innerHTML = `<div class="result-head"><span class="result-name">${esc(label)}.pons</span><span class="badge muted">Checking…</span></div>`;
     try {
       const avail = await reader.available(label);
       if (seq !== searchSeq) return;
@@ -207,15 +207,15 @@
         const [owner, exp] = await Promise.all([reader.ownerOf(id), reader.expiresOf(id)]);
         if (seq !== searchSeq) return;
         box.innerHTML = `
-          <div class="result-head"><span class="result-name">${esc(label)}.pons</span><span class="badge badge-no">Sudah terdaftar</span></div>
+          <div class="result-head"><span class="result-name">${esc(label)}.pons</span><span class="badge badge-no">Taken</span></div>
           <div class="result-body">
-            <div class="muted">Pemilik <b style="color:var(--text)">${short(owner)}</b> · berlaku s/d ${fmtDate(exp)}</div>
-            <a class="btn btn-ghost btn-sm" href="#/name/${encodeURIComponent(label)}">Lihat profil</a>
+            <div class="muted">Owner <b style="color:var(--text)">${short(owner)}</b> · expires ${fmtDate(exp)}</div>
+            <a class="btn btn-ghost btn-sm" href="#/name/${encodeURIComponent(label)}">View profile</a>
           </div>`;
       }
     } catch (e) {
       console.error(e);
-      box.innerHTML = `<p class="muted">Gagal terhubung ke Robinhood Chain. Coba lagi.</p>`;
+      box.innerHTML = `<p class="muted">Could not connect to Robinhood Chain. Please try again.</p>`;
     }
   }
 
@@ -225,11 +225,11 @@
     const yearly = await reader.priceOf(label, 1);
     const draw = () => {
       box.innerHTML = `
-        <div class="result-head"><span class="result-name">${esc(label)}.pons</span><span class="badge badge-ok">Tersedia</span></div>
+        <div class="result-head"><span class="result-name">${esc(label)}.pons</span><span class="badge badge-ok">Available</span></div>
         <div class="result-body">
-          <div class="years"><button data-y="-1" aria-label="Kurangi">−</button><span>${years} tahun</span><button data-y="1" aria-label="Tambah">+</button></div>
-          <div class="total">${fmtEth(yearly * BigInt(years))}<small>+ biaya gas</small></div>
-          <button class="btn btn-primary" id="registerBtn">Daftar</button>
+          <div class="years"><button data-y="-1" aria-label="Decrease">−</button><span>${years} year${years > 1 ? "s" : ""}</span><button data-y="1" aria-label="Increase">+</button></div>
+          <div class="total">${fmtEth(yearly * BigInt(years))}<small>+ gas fee</small></div>
+          <button class="btn btn-primary" id="registerBtn">Register</button>
         </div>`;
       box.querySelectorAll("[data-y]").forEach((b) =>
         b.addEventListener("click", () => {
@@ -241,7 +241,7 @@
         ev.target.disabled = true;
         const ok = await sendTx(
           async (c) => c.register(label, years, { value: await c.priceOf(label, years) }),
-          `daftar ${label}.pons`
+          `register ${label}.pons`
         );
         ev.target.disabled = false;
         if (ok) {
@@ -257,7 +257,7 @@
   async function loadStats() {
     if (!reader) return;
     try {
-      $("statTotal").textContent = Number(await reader.totalSupply()).toLocaleString("id-ID");
+      $("statTotal").textContent = Number(await reader.totalSupply()).toLocaleString("en-US");
     } catch {}
   }
   async function loadPrices() {
@@ -283,21 +283,21 @@
     const sub = $("namesSub");
     grid.innerHTML = "";
     if (!state.account) {
-      sub.textContent = "Connect wallet untuk melihat nama kamu.";
+      sub.textContent = "Connect your wallet to see your names.";
       grid.innerHTML = `<div class="empty card"><button class="btn btn-primary" id="namesConnect">Connect Wallet</button></div>`;
       $("namesConnect").onclick = async () => (await connect()) && loadMyNames();
       return;
     }
     if (!reader) {
-      sub.textContent = "Kontrak belum di-deploy.";
+      sub.textContent = "The contract hasn't been deployed yet.";
       return;
     }
     sub.textContent = `Wallet ${short(state.account)}`;
-    grid.innerHTML = `<div class="empty muted">Memuat…</div>`;
+    grid.innerHTML = `<div class="empty muted">Loading…</div>`;
     try {
       const [ids, primary] = await Promise.all([reader.tokensOfOwner(state.account), reader.primaryName(state.account)]);
       if (!ids.length) {
-        grid.innerHTML = `<div class="empty card"><p class="muted">Kamu belum punya nama .pons.</p><a class="btn btn-primary" href="#/">Cari nama</a></div>`;
+        grid.innerHTML = `<div class="empty card"><p class="muted">You don't have any .pons names yet.</p><a class="btn btn-primary" href="#/">Search for a name</a></div>`;
         return;
       }
       const items = await Promise.all(
@@ -314,12 +314,12 @@
           <div class="card name-card">
             <div class="nft">${img ? `<img src="${img}" alt="${esc(label)}.pons" />` : ""}</div>
             <div class="row"><b>${esc(label)}.pons</b>${label === primary ? '<span class="tag">Primary</span>' : ""}</div>
-            <div class="row muted"><span>${expired ? "Kedaluwarsa" : "Berlaku s/d"}</span><span style="color:${expired ? "var(--red)" : "inherit"}">${fmtDate(exp)}</span></div>
+            <div class="row muted"><span>${expired ? "Expired" : "Expires"}</span><span style="color:${expired ? "var(--red)" : "inherit"}">${fmtDate(exp)}</span></div>
             <div class="actions">
-              ${label !== primary && !expired ? `<button class="btn btn-ghost btn-sm" data-act="primary" data-id="${id}" data-label="${esc(label)}">Jadikan primary</button>` : ""}
-              <button class="btn btn-ghost btn-sm" data-act="renew" data-label="${esc(label)}">Perpanjang</button>
-              ${!expired ? `<button class="btn btn-ghost btn-sm" data-act="edit" data-id="${id}" data-label="${esc(label)}">Edit profil</button>` : ""}
-              <a class="btn btn-ghost btn-sm" href="#/name/${encodeURIComponent(label)}">Lihat</a>
+              ${label !== primary && !expired ? `<button class="btn btn-ghost btn-sm" data-act="primary" data-id="${id}" data-label="${esc(label)}">Set as primary</button>` : ""}
+              <button class="btn btn-ghost btn-sm" data-act="renew" data-label="${esc(label)}">Renew</button>
+              ${!expired ? `<button class="btn btn-ghost btn-sm" data-act="edit" data-id="${id}" data-label="${esc(label)}">Edit profile</button>` : ""}
+              <a class="btn btn-ghost btn-sm" href="#/name/${encodeURIComponent(label)}">View</a>
             </div>
           </div>`;
         })
@@ -327,7 +327,7 @@
       grid.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => onNameAction(b.dataset)));
     } catch (e) {
       console.error(e);
-      grid.innerHTML = `<div class="empty muted">Gagal memuat data dari Robinhood Chain.</div>`;
+      grid.innerHTML = `<div class="empty muted">Failed to load data from Robinhood Chain.</div>`;
     }
   }
 
@@ -344,17 +344,17 @@
   async function openRenew(label) {
     const yearly = await reader.priceOf(label, 1);
     openModal(`
-      <h3>Perpanjang ${esc(label)}.pons</h3>
-      <div class="field"><label>Durasi (tahun)</label><input id="renewYears" type="number" min="1" max="10" value="1" /></div>
+      <h3>Renew ${esc(label)}.pons</h3>
+      <div class="field"><label>Duration (years)</label><input id="renewYears" type="number" min="1" max="10" value="1" /></div>
       <p class="muted">Total: <b id="renewTotal" style="color:var(--text)">${fmtEth(yearly)}</b></p>
-      <button class="btn btn-primary" id="renewGo" style="width:100%">Perpanjang</button>`);
+      <button class="btn btn-primary" id="renewGo" style="width:100%">Renew</button>`);
     const inp = $("renewYears");
     const yrs = () => Math.min(10, Math.max(1, parseInt(inp.value, 10) || 1));
     inp.oninput = () => ($("renewTotal").textContent = fmtEth(yearly * BigInt(yrs())));
     $("renewGo").onclick = async (ev) => {
       ev.target.disabled = true;
       const y = yrs();
-      const ok = await sendTx(async (c) => c.renew(label, y, { value: await c.priceOf(label, y) }), `perpanjang ${label}.pons`);
+      const ok = await sendTx(async (c) => c.renew(label, y, { value: await c.priceOf(label, y) }), `renew ${label}.pons`);
       ev.target.disabled = false;
       if (ok) {
         closeModal();
@@ -364,28 +364,28 @@
   }
 
   async function openEdit(id, label) {
-    openModal(`<h3>Edit ${esc(label)}.pons</h3><p class="muted">Memuat…</p>`);
+    openModal(`<h3>Edit ${esc(label)}.pons</h3><p class="muted">Loading…</p>`);
     const [addr, ...vals] = await Promise.all([reader.resolve(label), ...TEXT_KEYS.map(([k]) => reader.text(id, k))]);
     openModal(`
       <h3>Edit ${esc(label)}.pons</h3>
-      <p class="muted" style="font-size:14px">Setiap perubahan dikirim sebagai transaksi terpisah.</p>
-      <div class="field"><label>Alamat tujuan (resolve ke)</label><input id="f-addr" value="${esc(addr)}" spellcheck="false" /></div>
+      <p class="muted" style="font-size:14px">Each change is sent as a separate transaction.</p>
+      <div class="field"><label>Resolves to (address)</label><input id="f-addr" value="${esc(addr)}" spellcheck="false" /></div>
       ${TEXT_KEYS.map(([k, l], i) => `<div class="field"><label>${l}</label><input data-key="${k}" data-old="${esc(vals[i])}" value="${esc(vals[i])}" /></div>`).join("")}
-      <button class="btn btn-primary" id="editGo" style="width:100%">Simpan</button>`);
+      <button class="btn btn-primary" id="editGo" style="width:100%">Save</button>`);
     $("editGo").onclick = async (ev) => {
       ev.target.disabled = true;
       const newAddr = $("f-addr").value.trim();
       if (newAddr.toLowerCase() !== addr.toLowerCase()) {
         if (!ethers.isAddress(newAddr)) {
-          toast("Alamat tidak valid.", "error");
+          toast("Invalid address.", "error");
           ev.target.disabled = false;
           return;
         }
-        if (!(await sendTx((c) => c.setAddr(id, newAddr), "ubah alamat"))) return (ev.target.disabled = false);
+        if (!(await sendTx((c) => c.setAddr(id, newAddr), "update address"))) return (ev.target.disabled = false);
       }
       for (const inp of document.querySelectorAll("[data-key]")) {
         if (inp.value !== inp.dataset.old) {
-          if (!(await sendTx((c) => c.setText(id, inp.dataset.key, inp.value.trim()), `simpan ${inp.dataset.key}`)))
+          if (!(await sendTx((c) => c.setText(id, inp.dataset.key, inp.value.trim()), `save ${inp.dataset.key}`)))
             return (ev.target.disabled = false);
         }
       }
@@ -397,9 +397,9 @@
   // ------------------------------------------------------------- profile
   async function loadProfile(label) {
     const el = $("profile");
-    if (!reader) return (el.innerHTML = `<p class="muted">Kontrak belum di-deploy.</p>`);
-    if (!validLabel(label)) return (el.innerHTML = `<p class="muted">Nama tidak valid.</p>`);
-    el.innerHTML = `<p class="muted">Memuat ${esc(label)}.pons…</p>`;
+    if (!reader) return (el.innerHTML = `<p class="muted">The contract hasn't been deployed yet.</p>`);
+    if (!validLabel(label)) return (el.innerHTML = `<p class="muted">Invalid name.</p>`);
+    el.innerHTML = `<p class="muted">Loading ${esc(label)}.pons…</p>`;
     try {
       const id = await reader.tokenIdOf(label);
       const avail = await reader.available(label);
@@ -408,7 +408,7 @@
         owner = await reader.ownerOf(id);
       } catch {}
       if (!owner || avail) {
-        el.innerHTML = `<div class="profile card"><h1>${esc(label)}.pons</h1><p>Nama ini masih tersedia!</p><a class="btn btn-primary" href="#/" id="claimLink">Daftarkan sekarang</a></div>`;
+        el.innerHTML = `<div class="profile card"><h1>${esc(label)}.pons</h1><p>This name is still available!</p><a class="btn btn-primary" href="#/" id="claimLink">Register it now</a></div>`;
         $("claimLink").onclick = () => setTimeout(() => {
           $("searchInput").value = label;
           search(label);
@@ -425,9 +425,9 @@
       const avatar = safeUrl(t.avatar) || decodeTokenImage(uri);
       const tw = t["com.twitter"].replace(/^@/, "");
       const rows = [
-        ["Resolve ke", addr !== ethers.ZeroAddress ? `<a href="${EXPLORER}/address/${addr}" target="_blank" rel="noopener">${addr}</a>` : "—"],
-        ["Pemilik", `<a href="${EXPLORER}/address/${owner}" target="_blank" rel="noopener">${owner}</a>`],
-        ["Berlaku s/d", fmtDate(exp)],
+        ["Resolves to", addr !== ethers.ZeroAddress ? `<a href="${EXPLORER}/address/${addr}" target="_blank" rel="noopener">${addr}</a>` : "—"],
+        ["Owner", `<a href="${EXPLORER}/address/${owner}" target="_blank" rel="noopener">${owner}</a>`],
+        ["Expires", fmtDate(exp)],
         ["Token ID", `<a href="${EXPLORER}/token/${CFG.contractAddress}/instance/${id}" target="_blank" rel="noopener">${short(id.toString())}</a>`],
       ];
       if (tw) rows.push(["X / Twitter", `<a href="https://x.com/${encodeURIComponent(tw)}" target="_blank" rel="noopener">@${esc(tw)}</a>`]);
@@ -443,7 +443,7 @@
         </div>`;
     } catch (e) {
       console.error(e);
-      el.innerHTML = `<p class="muted">Gagal memuat profil.</p>`;
+      el.innerHTML = `<p class="muted">Failed to load profile.</p>`;
     }
   }
 
