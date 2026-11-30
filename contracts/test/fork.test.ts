@@ -24,7 +24,7 @@ const E18 = 10n ** 18n;
     const price = await (await ethers.getContractFactory("ManualPriceSource")).deploy(owner.address, 36n * E18, 3600, 2000);
     const burner = await (await ethers.getContractFactory("BuybackBurner")).deploy(owner.address, POOL_MANAGER);
     const splitter = await (await ethers.getContractFactory("FeeSplitter")).deploy(burner, owner.address, 5000);
-    const controller = await (await ethers.getContractFactory("PonsController")).deploy(owner.address, registrar, resolver, price, splitter);
+    const controller = await (await ethers.getContractFactory("PonsController")).deploy(owner.address, registrar, resolver, price, splitter, ethers.ZeroAddress, 0, ethers.ZeroAddress, ethers.ZeroAddress);
     await registrar.setController(controller, true);
     const launchpad = await (await ethers.getContractFactory("PonsLaunchpad")).deploy(owner.address, registrar, PONS_LAUNCHER, PONS_HOOK);
 

@@ -13,7 +13,8 @@ import * as chain from "./chain";
 import { getAddress } from "viem";
 import { useLogin, usePrivy, useWallets } from "@privy-io/react-auth";
 
-export type Quote = { usd: number; eth: number };
+export type Quote = { usd: number; eth: number | null };
+export type PayWith = "ETH" | "USDG";
 export type LaunchOptions = { image: string; description: string; x: string; website: string; firstBuyEth: number };
 
 type Store = {
@@ -28,8 +29,8 @@ type Store = {
   primary: string | null;
   stats: { burned: number; spent: number } | null;
   quote: (label: string, years: number) => Promise<Quote>;
-  register: (label: string, years: number, makePrimary: boolean) => Promise<void>;
-  extend: (label: string, years: number) => Promise<void>;
+  register: (label: string, years: number, makePrimary: boolean, pay?: PayWith) => Promise<void>;
+  extend: (label: string, years: number, pay?: PayWith) => Promise<void>;
   setPrimary: (label: string) => Promise<void>;
   updateProfile: (label: string, bio: string) => Promise<void>;
   launch: (label: string, o: LaunchOptions) => Promise<void>;
@@ -243,6 +244,7 @@ function ChainStore({ children }: { children: React.ReactNode }) {
 
   const quote = useCallback(async (label: string, years: number) => {
     const q = await chain.quote(label, years, wallet ?? undefined);
+    if (q.eth === null) return { usd: q.usd, eth: null };
     return { usd: q.usd, eth: Number(q.eth) / 1e18 };
   }, [wallet]);
 
@@ -285,8 +287,10 @@ function ChainStore({ children }: { children: React.ReactNode }) {
     primary,
     stats,
     quote,
-    register: (label, years, makePrimary) => after(chain.register(need(), label, years, makePrimary)),
-    extend: (label, years) => after(chain.renew(need(), label, years)),
+    register: (label, years, makePrimary, pay = "ETH") =>
+      after(pay === "USDG" ? chain.registerWithUsd(need(), label, years, makePrimary) : chain.register(need(), label, years, makePrimary)),
+    extend: (label, years, pay = "ETH") =>
+      after(pay === "USDG" ? chain.renewWithUsd(need(), label, years) : chain.renew(need(), label, years)),
     setPrimary: (label) => after(chain.setPrimary(need(), idOf(label))),
     updateProfile: (label, bio) => after(chain.setBio(need(), idOf(label), bio)),
     launch: (label, o) =>

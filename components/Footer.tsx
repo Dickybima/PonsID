@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
-import { config } from "@/lib/config";
+import { USD_TOKEN_SYMBOL, config, usdPayments } from "@/lib/config";
 
 const LINKS = [
   { href: "/", label: "Search" },
@@ -33,7 +33,7 @@ export function Footer() {
         </div>
         <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6 text-xs text-ink-3 md:flex-row md:items-center md:justify-between">
           <p className="max-w-2xl">
-            .{config.suffix} names on {config.chain.name}, paid in {config.chain.nativeSymbol} and owned as NFTs. An independent
+            .{config.suffix} names on {config.chain.name}, paid in {usdPayments ? `${USD_TOKEN_SYMBOL} or ${config.chain.nativeSymbol}` : config.chain.nativeSymbol} and owned as NFTs. An independent
             project, not affiliated with Robinhood or Robinhood Chain. Nothing here is financial advice.
           </p>
           <span className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-line px-3 py-1 font-mono">

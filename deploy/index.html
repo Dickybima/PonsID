@@ -105,6 +105,18 @@
     </div>
   </section>
 
+  <section id="step-usdg" class="card hidden">
+    <h2>Pembayaran dengan USDG</h2>
+    <p id="usdg-status" class="hint">Memeriksa…</p>
+    <button id="usdg-btn" class="hidden">Aktifkan pembayaran USDG (3 transaksi)</button>
+    <ol id="usdg-progress"></ol>
+    <div id="usdg-done" class="hidden">
+      <div class="ok">Pembayaran USDG aktif. Langkah terakhir: klik <b>Salin</b> lalu kirim teks di bawah ke Claude di chat, supaya website memakai controller baru.</div>
+      <textarea id="usdg-result" readonly style="margin-top:12px;min-height:160px"></textarea>
+      <button id="usdg-copy">Salin</button>
+    </div>
+  </section>
+
   <section id="step-price" class="card hidden">
     <h2>Perbarui harga ETH</h2>
     <p class="hint">Harga nama dihitung dalam USD lalu dibayar dengan ETH. Harga ETH yang tercatat berlaku 30 hari. Perbarui di sini sebelum lewat 30 hari, atau kalau harga ETH sudah banyak berubah. Hanya wallet admin yang bisa.</p>

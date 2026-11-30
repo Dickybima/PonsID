@@ -6,12 +6,14 @@ import { NameSearch } from "@/components/NameSearch";
 import { Avatar } from "@/components/Avatar";
 import { LogoMark } from "@/components/Logo";
 import { useStore } from "@/lib/store";
-import { burnLive, config } from "@/lib/config";
+import { USD_TOKEN_SYMBOL, burnLive, config, usdPayments } from "@/lib/config";
 import { formatUsd, fullName } from "@/lib/names";
 
 const S = config.suffix;
 const T = config.burnToken;
 const N = config.chain.nativeSymbol;
+/** How names are paid: "USDG or ETH" once stablecoin payments are on. */
+const PAY = usdPayments ? `${USD_TOKEN_SYMBOL} or ${config.chain.nativeSymbol}` : config.chain.nativeSymbol;
 
 const COLORS = ["mint", "lilac", "sky", "pink", "butter", "peach"] as const;
 type Color = (typeof COLORS)[number];
@@ -23,7 +25,7 @@ const FAQ = [
   },
   {
     q: "How much does a name cost?",
-    a: `Names are priced per year in USD and paid in ${N} at the live price. Short names cost more: 3 characters ${formatUsd(config.pricing.byLength[3])}, 4 characters ${formatUsd(config.pricing.byLength[4])}, 5 characters ${formatUsd(config.pricing.byLength[5])}, 6 or more ${formatUsd(config.pricing.default)}. A wallet's first two names cost just that; from the third, each new one costs ${formatUsd(config.pricing.extraPerNameAfterTwo)} more, up to ${config.pricing.maxNamesPerWallet} names. The exact ${N} amount is shown before you sign.`,
+    a: `Names are priced per year in USD and paid in ${PAY}${usdPayments ? ` (1 ${USD_TOKEN_SYMBOL} = $1; ${N} at the live price)` : " at the live price"}. Short names cost more: 3 characters ${formatUsd(config.pricing.byLength[3])}, 4 characters ${formatUsd(config.pricing.byLength[4])}, 5 characters ${formatUsd(config.pricing.byLength[5])}, 6 or more ${formatUsd(config.pricing.default)}. A wallet's first two names cost just that; from the third, each new one costs ${formatUsd(config.pricing.extraPerNameAfterTwo)} more, up to ${config.pricing.maxNamesPerWallet} names. The exact ${N} amount is shown before you sign.`,
   },
   {
     q: "Can I sell my name?",
@@ -264,7 +266,7 @@ function IdCards({ label }: { label: string }) {
           </div>
           <div className="rounded-xl bg-[#1a1710] p-3">
             <dt className="text-[#7f7c6c]">Paid in</dt>
-            <dd className="mt-1 font-mono">{N} · yearly</dd>
+            <dd className="mt-1 font-mono">{usdPayments ? `${USD_TOKEN_SYMBOL} / ${N}` : `${N} · yearly`}</dd>
           </div>
         </dl>
         <div className="mt-5 flex h-6 items-end gap-[3px]" aria-hidden="true">
@@ -356,7 +358,7 @@ export default function Home() {
           <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-6">
             {[
               { t: "Search", d: "Check any name instantly. 3 to 63 characters: a-z, 0-9 and hyphens.", tag: <Tag label={S} color="mint" /> },
-              { t: "Claim", d: `Pay in ${N} at the live price. The name lands in your wallet as an NFT and can be your primary name.`, tag: <span className="font-mono text-sm">{formatUsd(config.pricing.default)} / year</span> },
+              { t: "Claim", d: `Pay in ${PAY}. The name lands in your wallet as an NFT and can be your primary name.`, tag: <span className="font-mono text-sm">{formatUsd(config.pricing.default)} / year</span> },
               { t: "Keep or sell", d: `Use it as your name, or list it for sale in ${N}. Buy other names straight from their owners.`, tag: <span className="font-mono text-sm">for sale · 5 {N}</span> },
             ].map((s, i) => (
               <li key={s.t} className="relative">

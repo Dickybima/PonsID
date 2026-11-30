@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
-import { config } from "@/lib/config";
+import { USD_TOKEN_SYMBOL, config, usdPayments } from "@/lib/config";
 import { useStore } from "@/lib/store";
 import { formatNative, fullName, shortAddr } from "@/lib/names";
 import { useAction } from "@/components/useAction";
@@ -55,8 +55,13 @@ export default function Dashboard() {
                 </p>
               </div>
               <div className="flex gap-2">
+                {usdPayments && (
+                  <button className="btn btn-ghost !py-1.5 text-sm" disabled={pending !== null} onClick={() => run("extendUsd" + n.label, () => extend(n.label, 1, "USDG"))}>
+                    {pending === "extendUsd" + n.label ? "…" : `Extend · ${USD_TOKEN_SYMBOL}`}
+                  </button>
+                )}
                 <button className="btn btn-ghost !py-1.5 text-sm" disabled={pending !== null} onClick={() => run("extend" + n.label, () => extend(n.label, 1))}>
-                  {pending === "extend" + n.label ? "…" : "Extend"}
+                  {pending === "extend" + n.label ? "…" : usdPayments ? `Extend · ${config.chain.nativeSymbol}` : "Extend"}
                 </button>
                 <button className="btn btn-ghost !py-1.5 text-sm" disabled={primary === n.label || pending !== null} onClick={() => run("primary" + n.label, () => setPrimary(n.label))}>
                   {primary === n.label ? "Primary" : "Make primary"}

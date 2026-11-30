@@ -14,6 +14,9 @@ export type Contracts = {
   /** Buyback & burn and the Pons launchpad are added later; absent until then. */
   burner?: `0x${string}`;
   launchpad?: `0x${string}`;
+  /** USD stablecoin names can be paid in (USDG), and its decimals. Absent = ETH only. */
+  usdToken?: `0x${string}`;
+  usdTokenDecimals?: number;
   /** NameMarket (buy/sell names). Optional: the market page says coming soon until it's set. */
   market?: `0x${string}`;
   deployBlock: number;
@@ -73,3 +76,7 @@ export const config = {
 export const isPreview = config.contracts === null;
 /** Whether name fees are split with a buyback & burn contract. In preview the site shows the full design. */
 export const burnLive = isPreview || !!config.contracts?.burner;
+/** Ticker of the stablecoin names can be paid in. */
+export const USD_TOKEN_SYMBOL = "USDG";
+/** Whether names can be paid in USDG as well as ETH (the preview shows it too). */
+export const usdPayments = isPreview || !!config.contracts?.usdToken;

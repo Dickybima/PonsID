@@ -19,6 +19,9 @@ import { ethers, network } from "hardhat";
 import fs from "fs";
 import path from "path";
 
+// USD stablecoin accepted for names, paid straight to TEAM. Defaults to USDG on Robinhood Chain mainnet;
+// set USD_TOKEN=none for ETH only.
+const USDG = "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168";
 const PONS_LAUNCHER = process.env.PONS_LAUNCHER ?? "";
 const PONS_HOOK = process.env.PONS_HOOK ?? "";
 const POOL_MANAGER = process.env.POOL_MANAGER ?? "";
@@ -85,7 +88,17 @@ async function main() {
   await splitter.waitForDeployment();
   console.log("splitter", await splitter.getAddress());
 
-  const controller = await (await ethers.getContractFactory("PonsController")).deploy(owner, registrar, resolver, price, splitter);
+  const usdTokenEnv = process.env.USD_TOKEN ?? (network.name === "robinhood" ? USDG : "none");
+  const usdToken = usdTokenEnv === "none" ? ethers.ZeroAddress : usdTokenEnv;
+  let usdDecimals = 0;
+  if (usdToken !== ethers.ZeroAddress) {
+    const erc20 = await ethers.getContractAt(["function decimals() view returns (uint8)", "function symbol() view returns (string)"], usdToken);
+    usdDecimals = Number(await erc20.decimals());
+    console.log(`stablecoin ${await erc20.symbol()} ${usdToken} (${usdDecimals} decimals), paid to ${team}`);
+  }
+  const controller = await (await ethers.getContractFactory("PonsController")).deploy(
+    owner, registrar, resolver, price, splitter, usdToken, usdDecimals, usdToken === ethers.ZeroAddress ? ethers.ZeroAddress : team, ethers.ZeroAddress,
+  );
   await controller.waitForDeployment();
   console.log("controller", await controller.getAddress());
 
@@ -124,6 +137,7 @@ async function main() {
     market: await market.getAddress(),
     owner,
     team,
+    ...(usdToken !== ethers.ZeroAddress ? { usdToken, usdTokenDecimals: usdDecimals } : {}),
   };
   if (burner && launchpad) {
     Object.assign(out, {

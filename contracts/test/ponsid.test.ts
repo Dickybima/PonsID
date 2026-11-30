@@ -20,15 +20,16 @@ async function deploy() {
 
   const burner = await (await ethers.getContractFactory("BuybackBurner")).deploy(owner.address, pm);
   const splitter = await (await ethers.getContractFactory("FeeSplitter")).deploy(burner, team.address, 5000);
+  const usd = await (await ethers.getContractFactory("MockUsd")).deploy(alice.address); // USDG-like, 6 decimals
   const controller = await (await ethers.getContractFactory("PonsController")).deploy(
-    owner.address, registrar, resolver, price, splitter,
+    owner.address, registrar, resolver, price, splitter, usd, 6, team.address, ethers.ZeroAddress,
   );
   await registrar.setController(controller, true);
 
   const pons = await (await ethers.getContractFactory("MockPons")).deploy();
   const launchpad = await (await ethers.getContractFactory("PonsLaunchpad")).deploy(owner.address, registrar, pons, pons);
 
-  return { owner, team, alice, bob, keeper, registrar, resolver, price, token, pm, burner, splitter, controller, pons, launchpad };
+  return { owner, team, alice, bob, keeper, registrar, resolver, price, token, pm, burner, splitter, controller, pons, launchpad, usd };
 }
 
 async function cost(controller: any, label: string, years: bigint, who: string) {
@@ -279,5 +280,72 @@ describe("PonsLaunchpad + NameVault", () => {
     expect(await launchpad.tickerOf("gm")).to.equal("GM");
     expect(await launchpad.tickerOf("a-b-c-123")).to.equal("ABC123");
     expect(await launchpad.tickerOf("abcdefghijklmnop")).to.equal("ABCDEFGHIJKL");
+  });
+});
+
+describe("PonsController: paying in a USD stablecoin (USDG)", () => {
+  const E6 = 10n ** 6n;
+
+  it("registers for the USD price in tokens, sent straight to the treasury", async () => {
+    const { controller, registrar, resolver, usd, alice, team } = await deploy();
+    expect(await controller.toTokenAmount(await controller.registerPriceUsd("budi", YEAR, alice.address))).to.equal(15n * E6);
+    await usd.connect(alice).approve(controller, 15n * E6);
+    await expect(controller.connect(alice).registerWithToken("budi", YEAR, true)).to.changeTokenBalances(usd, [alice, team], [-15n * E6, 15n * E6]);
+    const id = await registrar.idOf("budi");
+    expect(await registrar.ownerOf(id)).to.equal(alice.address);
+    expect(await resolver.primaryId(alice.address)).to.equal(id);
+    expect(await controller.registeredBy(alice.address)).to.equal(1n);
+  });
+
+  it("needs the approval and enough tokens", async () => {
+    const { controller, usd, alice, bob } = await deploy();
+    await expect(controller.connect(alice).registerWithToken("budi", YEAR, false)).to.be.reverted;
+    await usd.connect(bob).approve(controller, 100n * E6); // bob has no tokens
+    await expect(controller.connect(bob).registerWithToken("budi", YEAR, false)).to.be.reverted;
+  });
+
+  it("keeps working when the ETH price is stale", async () => {
+    const { controller, usd, alice } = await deploy();
+    await time.increase(7200); // price source max age is 1 hour
+    await expect(controller.registerPrice("budi", YEAR, alice.address)).to.be.reverted;
+    await usd.connect(alice).approve(controller, 15n * E6);
+    await controller.connect(alice).registerWithToken("budi", YEAR, false);
+  });
+
+  it("renews in tokens and applies the third-name surcharge and wallet limit like ETH", async () => {
+    const { controller, registrar, usd, alice, team } = await deploy();
+    await usd.connect(alice).approve(controller, 10_000n * E6);
+    await controller.connect(alice).registerWithToken("aaaaaa", YEAR, false); // $1
+    await controller.connect(alice).registerWithToken("bbbbbb", YEAR, false); // $1
+    await expect(controller.connect(alice).registerWithToken("cccccc", YEAR, false)).to.changeTokenBalance(usd, team, 101n * E6);
+    const exp = await registrar.expiries(await registrar.idOf("aaaaaa"));
+    await expect(controller.connect(alice).renewWithToken("aaaaaa", 2n * YEAR)).to.changeTokenBalance(usd, team, 2n * E6);
+    expect(await registrar.expiries(await registrar.idOf("aaaaaa"))).to.equal(exp + 2n * YEAR);
+    await controller.connect(alice).registerWithToken("dddddd", YEAR, false);
+    await controller.connect(alice).registerWithToken("eeeeee", YEAR, false);
+    await expect(controller.connect(alice).registerWithToken("ffffff", YEAR, false)).to.be.revertedWithCustomError(controller, "WalletLimit");
+  });
+
+  it("counts names from the controller it replaces", async () => {
+    const { owner, controller, registrar, resolver, price, splitter, usd, alice, team } = await deploy();
+    await controller.connect(alice).register("aaaaaa", YEAR, false, { value: await cost(controller, "aaaaaa", 1n, alice.address) });
+    await controller.connect(alice).register("bbbbbb", YEAR, false, { value: await cost(controller, "bbbbbb", 1n, alice.address) });
+    const next = await (await ethers.getContractFactory("PonsController")).deploy(
+      owner.address, registrar, resolver, price, splitter, usd, 6, team.address, controller,
+    );
+    await registrar.setController(next, true);
+    await registrar.setController(controller, false);
+    expect(await next.namesRegisteredBy(alice.address)).to.equal(2n);
+    expect(await next.registerPriceUsd("cccccc", YEAR, alice.address)).to.equal(101n * E18);
+    await expect(controller.connect(alice).register("zzzzzz", YEAR, false, { value: E18 })).to.be.reverted; // old one is off
+  });
+
+  it("is off when no token is configured", async () => {
+    const { owner, registrar, resolver, price, splitter, alice } = await deploy();
+    const ethOnly = await (await ethers.getContractFactory("PonsController")).deploy(
+      owner.address, registrar, resolver, price, splitter, ethers.ZeroAddress, 0, ethers.ZeroAddress, ethers.ZeroAddress,
+    );
+    await registrar.setController(ethOnly, true);
+    await expect(ethOnly.connect(alice).registerWithToken("budi", YEAR, false)).to.be.revertedWithCustomError(ethOnly, "TokenPaymentsOff");
   });
 });

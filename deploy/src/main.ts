@@ -49,7 +49,25 @@ let account: Address | null = null;
 let artifacts: Artifacts;
 
 /** The live deployment the website uses (lib/deployment.json in the repo), if any. */
-type Live = { registrar: Address; splitter: Address; priceSource: Address; owner?: Address; market?: Address };
+type Live = {
+  registrar: Address;
+  resolver: Address;
+  controller: Address;
+  splitter: Address;
+  priceSource: Address;
+  owner?: Address;
+  team?: Address;
+  market?: Address;
+  usdToken?: Address;
+};
+
+// USDG (Global Dollar, Paxos) on Robinhood Chain mainnet: names can be paid in it, 1 USDG = $1.
+// `?usdg=` overrides it (used for testing against a local chain).
+const USDG = (new URLSearchParams(location.search).get("usdg") || "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168") as Address;
+const ERC20_ABI = [
+  { type: "function", name: "decimals", inputs: [], outputs: [{ type: "uint8" }], stateMutability: "view" },
+] as const;
+const usdgDecimals = () => pub().readContract({ address: USDG, abi: ERC20_ABI, functionName: "decimals" });
 let live: Live | null = null;
 
 function provider() {
@@ -124,6 +142,7 @@ async function connect() {
       show("step-live");
       show("step-price");
       checkMarket();
+      checkUsdg();
       showFees();
     } else {
       show("step-config");
@@ -242,7 +261,11 @@ async function deploy() {
     // Buyback & burn and the Pons launchpad come later (see contracts/README.md). Until then the
     // splitter sends every fee to the team: burn share 0.
     await step("splitter", () => deployOne("FeeSplitter", [getAddress(team), getAddress(team), 0n]));
-    await step("controller", () => deployOne("PonsController", [owner, s.registrar, s.resolver, s.priceSource, s.splitter]));
+    const decimals = await usdgDecimals();
+    s.usdTokenDecimals = String(decimals);
+    await step("controller", () =>
+      deployOne("PonsController", [owner, s.registrar, s.resolver, s.priceSource, s.splitter, USDG, decimals, getAddress(team), ZERO]),
+    );
     await step("market", () => deployOne("NameMarket", [owner, s.registrar, s.splitter, 250n]));
     await step("wire", async () => {
       const hash = await sendTx({
@@ -274,6 +297,8 @@ function result() {
     market: s.market,
     owner: account,
     team: s.team,
+    usdToken: USDG,
+    usdTokenDecimals: Number(s.usdTokenDecimals ?? 6),
   };
 }
 
@@ -318,6 +343,113 @@ async function updatePrice() {
     $("price-update-note").textContent = `Harga diperbarui ke $${priceUsd}.`;
   } catch (e) {
     setError(errText(e));
+  }
+}
+
+// ------------------------------------------------- USDG upgrade (live sites)
+
+// Replaces the live ETH-only controller with one that also takes USDG: deploy it (it keeps counting
+// the old controller's names per wallet), allow it on the registrar, then switch the old one off.
+const ZERO = "0x0000000000000000000000000000000000000000" as Address;
+const usdgKey = () => `ponsid-usdg-${account}`;
+function usdgSaved(): Record<string, string> {
+  try {
+    return JSON.parse(localStorage.getItem(usdgKey()) || "{}");
+  } catch {
+    return {};
+  }
+}
+const USDG_STEPS = [
+  ["controller", "Controller baru (ETH + USDG)"],
+  ["enable", "Izinkan controller baru mendaftarkan nama"],
+  ["disable", "Matikan controller lama"],
+] as const;
+function renderUsdg(active?: string) {
+  const s = usdgSaved();
+  $("usdg-progress").innerHTML = USDG_STEPS.map(([k, label], i) => {
+    const done = !!s[k];
+    const cls = done ? "done" : k === active ? "active" : "";
+    return `<li class="${cls}"><span class="mark">${done ? "✓" : k === active ? "…" : i + 1}</span><span>${label}</span></li>`;
+  }).join("");
+}
+
+function usdgResult() {
+  const s = usdgSaved();
+  return {
+    ...live,
+    controller: s.controller,
+    usdToken: USDG,
+    usdTokenDecimals: Number(s.decimals ?? 6),
+    previousController: live!.controller,
+    usdgEnabledAt: new Date().toISOString(),
+  };
+}
+
+function showUsdgDone() {
+  show("usdg-btn", false);
+  $("usdg-status").textContent = "Selesai.";
+  $<HTMLTextAreaElement>("usdg-result").value = JSON.stringify(usdgResult(), null, 2);
+  show("usdg-done");
+}
+
+async function checkUsdg() {
+  if (!live) return;
+  show("step-usdg");
+  renderUsdg();
+  if (live.usdToken) {
+    $("usdg-status").textContent = "Pembayaran USDG sudah aktif di website.";
+    return;
+  }
+  if (usdgSaved().disable) return showUsdgDone();
+  if (live.owner && live.owner.toLowerCase() !== account!.toLowerCase()) {
+    $("usdg-status").textContent = `Hubungkan wallet admin (${live.owner.slice(0, 6)}…${live.owner.slice(-4)}) untuk mengaktifkan USDG.`;
+    return;
+  }
+  $("usdg-status").textContent =
+    "Pengguna bisa membayar nama dengan USDG (1 USDG = $1), langsung ke wallet tim. ETH tetap bisa dipakai. Nama yang sudah terdaftar tidak berubah.";
+  show("usdg-btn");
+}
+
+async function enableUsdg() {
+  setError(null);
+  const btn = $<HTMLButtonElement>("usdg-btn");
+  btn.disabled = true;
+  try {
+    await ensureChain();
+    const s = usdgSaved();
+    const save2 = () => {
+      try {
+        localStorage.setItem(usdgKey(), JSON.stringify(s));
+      } catch {}
+    };
+    const team = (live!.team ?? live!.owner ?? account) as Address;
+    const regAbi = artifacts.PonsRegistrar.abi;
+    const tx = async (k: string, data: Hex) => {
+      renderUsdg(k);
+      const hash = await sendTx({ to: live!.registrar, data });
+      const r = await pub().waitForTransactionReceipt({ hash });
+      if (r.status !== "success") throw new Error(`${k} gagal`);
+      s[k] = "done";
+      save2();
+    };
+    if (!s.controller || !(await exists(s.controller))) {
+      renderUsdg("controller");
+      const decimals = await usdgDecimals();
+      s.decimals = String(decimals);
+      const r = await deployOne("PonsController", [
+        account, live!.registrar, live!.resolver, live!.priceSource, live!.splitter, USDG, decimals, team, live!.controller,
+      ]);
+      s.controller = r.address;
+      save2();
+    }
+    if (!s.enable) await tx("enable", encodeFunctionData({ abi: regAbi, functionName: "setController", args: [s.controller, true] }));
+    if (!s.disable) await tx("disable", encodeFunctionData({ abi: regAbi, functionName: "setController", args: [live!.controller, false] }));
+    renderUsdg();
+    showUsdgDone();
+  } catch (e) {
+    setError(errText(e) + " — klik tombolnya lagi untuk melanjutkan; langkah yang sudah selesai tidak diulang.");
+  } finally {
+    btn.disabled = false;
   }
 }
 
@@ -420,6 +552,17 @@ async function boot() {
   $("copy").addEventListener("click", copyResult);
   $("price-update-btn").addEventListener("click", updatePrice);
   $("fees-btn").addEventListener("click", distributeFees);
+  $("usdg-btn").addEventListener("click", enableUsdg);
+  $("usdg-copy").addEventListener("click", async () => {
+    const t = $<HTMLTextAreaElement>("usdg-result");
+    try {
+      await navigator.clipboard.writeText(t.value);
+    } catch {
+      t.select();
+      document.execCommand("copy");
+    }
+    $("usdg-copy").textContent = "Tersalin ✓";
+  });
   $("show-done").addEventListener("click", (e) => {
     e.preventDefault();
     if (account && saved().wire) showResult();

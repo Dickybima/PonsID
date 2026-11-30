@@ -50,9 +50,18 @@ export const abi = {
     "function registerPrice(string label, uint256 duration, address buyer) view returns (uint256 usd, uint256 eth)",
     "function renewPrice(string label, uint256 duration) view returns (uint256 usd, uint256 eth)",
     "function registeredBy(address) view returns (uint256)",
+    "function registerPriceUsd(string label, uint256 duration, address buyer) view returns (uint256)",
+    "function yearlyUsd(string label) view returns (uint256)",
+    "function registerWithToken(string label, uint256 duration, bool makePrimary) returns (uint256)",
+    "function renewWithToken(string label, uint256 duration)",
     "function register(string label, uint256 duration, bool makePrimary) payable returns (uint256)",
     "function renew(string label, uint256 duration) payable",
     "function available(string label) view returns (bool)",
+  ]),
+  erc20: parseAbi([
+    "function allowance(address owner, address spender) view returns (uint256)",
+    "function approve(address spender, uint256 amount) returns (bool)",
+    "function balanceOf(address) view returns (uint256)",
   ]),
   launchpad: parseAbi([
     "event Launched(uint256 indexed id, string label, address indexed token, address indexed vault, address launcher)",
@@ -162,7 +171,17 @@ export async function loadNames(): Promise<NameRecord[]> {
   return rows.filter((r): r is NameRecord => r !== null);
 }
 
-export async function quote(label: string, years: number, buyer?: Address) {
+export async function quote(label: string, years: number, buyer?: Address): Promise<{ usd: number; eth: bigint | null }> {
+  if (c().usdToken) {
+    const who = buyer ?? "0x0000000000000000000000000000000000000000";
+    const usd = await registerUsd(label, years, who);
+    const eth = await quoteEth(label, years, who).then((q) => q.eth).catch(() => null);
+    return { usd: Number(usd) / 1e18, eth };
+  }
+  return quoteEth(label, years, buyer).then((q) => ({ usd: q.usd, eth: q.eth }));
+}
+
+async function quoteEth(label: string, years: number, buyer?: Address) {
   const [usd, eth] = await publicClient.readContract({
     address: c().controller,
     abi: abi.controller,
@@ -170,6 +189,22 @@ export async function quote(label: string, years: number, buyer?: Address) {
     args: [label, BigInt(years) * YEAR, buyer ?? "0x0000000000000000000000000000000000000000"],
   });
   return { usd: Number(usd) / 1e18, eth };
+}
+
+/** USD price of a registration (18 decimals) without needing the ETH price, for USDG payments. */
+async function registerUsd(label: string, years: number, buyer: Address) {
+  return publicClient.readContract({
+    address: c().controller,
+    abi: abi.controller,
+    functionName: "registerPriceUsd",
+    args: [label, BigInt(years) * YEAR, buyer],
+  });
+}
+
+/** Stablecoin units for a USD amount with 18 decimals, rounded up like the contract. */
+function toToken(usd: bigint) {
+  const unit = 10n ** BigInt(18 - (c().usdTokenDecimals ?? 6));
+  return (usd + unit - 1n) / unit;
 }
 
 export async function renewQuote(label: string, years: number) {
@@ -343,7 +378,7 @@ async function send(account: Address, req: WriteReq) {
 }
 
 export async function register(account: Address, label: string, years: number, makePrimary: boolean) {
-  const { eth } = await quote(label, years, account);
+  const { eth } = await quoteEth(label, years, account);
   // 1% headroom for a price update between quote and inclusion; the contract refunds the excess.
   const value = eth + eth / 100n;
   return send(account, {
@@ -353,6 +388,34 @@ export async function register(account: Address, label: string, years: number, m
     args: [label, BigInt(years) * YEAR, makePrimary],
     value,
   });
+}
+
+/** Approves the controller for `amount` of the stablecoin when the current allowance is short. */
+async function ensureAllowance(account: Address, amount: bigint) {
+  const token = c().usdToken!;
+  const allowance = await publicClient.readContract({ address: token, abi: abi.erc20, functionName: "allowance", args: [account, c().controller] });
+  if (allowance >= amount) return;
+  const balance = await publicClient.readContract({ address: token, abi: abi.erc20, functionName: "balanceOf", args: [account] });
+  if (balance < amount) throw new Error(`Not enough USDG: this costs ${Number(amount) / 10 ** (c().usdTokenDecimals ?? 6)} USDG.`);
+  await send(account, { address: token, abi: abi.erc20, functionName: "approve", args: [c().controller, amount] });
+}
+
+/** Registers paying in USDG: an approval (when needed), then the registration. */
+export async function registerWithUsd(account: Address, label: string, years: number, makePrimary: boolean) {
+  const amount = toToken(await registerUsd(label, years, account));
+  await ensureAllowance(account, amount);
+  return send(account, {
+    address: c().controller,
+    abi: abi.controller,
+    functionName: "registerWithToken",
+    args: [label, BigInt(years) * YEAR, makePrimary],
+  });
+}
+
+export async function renewWithUsd(account: Address, label: string, years: number) {
+  const yearly = await publicClient.readContract({ address: c().controller, abi: abi.controller, functionName: "yearlyUsd", args: [label] });
+  await ensureAllowance(account, toToken(yearly * BigInt(years)));
+  return send(account, { address: c().controller, abi: abi.controller, functionName: "renewWithToken", args: [label, BigInt(years) * YEAR] });
 }
 
 export async function renew(account: Address, label: string, years: number) {

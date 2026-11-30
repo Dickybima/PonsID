@@ -13,6 +13,17 @@ contract MockToken is ERC20 {
     }
 }
 
+/// A 6-decimal stablecoin like USDG.
+contract MockUsd is ERC20 {
+    constructor(address to) ERC20("Global Dollar", "USDG") {
+        _mint(to, 1_000_000e6);
+    }
+
+    function decimals() public pure override returns (uint8) {
+        return 6;
+    }
+}
+
 /// Decodes the same struct as Pons and mints a token, sending `devBuy * 1000` tokens to the caller.
 contract MockPons {
     string public lastName;

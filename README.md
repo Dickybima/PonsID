@@ -40,6 +40,15 @@ Buyback & burn and launching on Pons are not deployed in this mode; see
 The same deployment can be done from the command line (`contracts/`, `npm run deploy` with `DEPLOYER_KEY` and `TEAM`) or
 from the "Deploy contracts" GitHub workflow.
 
+### Paying in USDG
+
+Names can be paid in ETH or in **USDG** (Global Dollar on Robinhood Chain, `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168`,
+6 decimals): 1 USDG = $1, sent straight to the team wallet, and it keeps working even if the posted ETH price is stale.
+New deployments include it. A live site deployed before this switches with **"Aktifkan pembayaran USDG"** on `/deploy`
+(admin wallet, 3 transactions): a new controller that also takes USDG and keeps counting names registered through the
+old one, enabled on the registrar, with the old controller switched off. Paste the JSON it shows into
+`lib/deployment.json`.
+
 ### Preview vs on-chain
 
 With no contract addresses the site runs as a **preview** on sample data, and nothing is sent on-chain.
