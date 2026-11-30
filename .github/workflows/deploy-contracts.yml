@@ -1,0 +1,89 @@
+# Deploys the PonsID contracts to Robinhood Chain mainnet, then commits the addresses so the website
+# switches from preview to live. Run it once from the Actions tab ("Run workflow").
+#
+# Needs the repository secret DEPLOYER_KEY: the private key of a wallet holding ETH on Robinhood Chain
+# (about 0.05 ETH covers deployment). That wallet becomes the contracts' admin unless you set "owner".
+name: Deploy contracts
+
+on:
+  workflow_dispatch:
+    inputs:
+      team:
+        description: "Address that receives the team half of name fees"
+        required: true
+      owner:
+        description: "Admin address (optional; defaults to the deployer wallet)"
+        required: false
+      keeper:
+        description: "Keeper address for price updates (optional; the deployer can always update)"
+        required: false
+      pons_launcher:
+        description: "Pons launcher address on Robinhood Chain"
+        required: true
+      pons_hook:
+        description: "Contract where Pons creator fees accrue"
+        required: true
+      pool_manager:
+        description: "Uniswap v4 PoolManager on Robinhood Chain"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency: deploy-contracts
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Refuse to deploy twice
+        run: |
+          if [ -f deployments/robinhood.json ]; then
+            echo "contracts/deployments/robinhood.json already exists: PonsID is already deployed." >&2
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: contracts/package-lock.json
+
+      - run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Fork test against live Pons contracts
+        env:
+          PONS_LAUNCHER: ${{ inputs.pons_launcher }}
+          PONS_HOOK: ${{ inputs.pons_hook }}
+          POOL_MANAGER: ${{ inputs.pool_manager }}
+        run: npm run test:fork
+
+      - name: Deploy to Robinhood Chain mainnet
+        env:
+          DEPLOYER_KEY: ${{ secrets.DEPLOYER_KEY }}
+          TEAM: ${{ inputs.team }}
+          OWNER: ${{ inputs.owner }}
+          KEEPER: ${{ inputs.keeper }}
+          PONS_LAUNCHER: ${{ inputs.pons_launcher }}
+          PONS_HOOK: ${{ inputs.pons_hook }}
+          POOL_MANAGER: ${{ inputs.pool_manager }}
+        run: |
+          if [ -z "$DEPLOYER_KEY" ]; then echo "Add the DEPLOYER_KEY repository secret first." >&2; exit 1; fi
+          npm run deploy
+
+      - name: Commit addresses
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add contracts/deployments/robinhood.json lib/deployment.json
+          git commit -m "Deploy PonsID contracts to Robinhood Chain mainnet"
+          git push

@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- Source for public/brand/ponsid-og.png (1200x630 link preview). Render: node brand-src/render.js -->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: IS; src: url(../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2); }
+  @font-face { font-family: IS; font-style: italic; src: url(../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2); }
+  @font-face { font-family: Geist; font-weight: 500; src: url(../node_modules/geist/dist/fonts/geist-sans/Geist-Medium.woff2); }
+  @font-face { font-family: GeistMono; font-weight: 600; src: url(../node_modules/geist/dist/fonts/geist-mono/GeistMono-SemiBold.woff2); }
+  @font-face { font-family: GeistMono; font-weight: 400; src: url(../node_modules/geist/dist/fonts/geist-mono/GeistMono-Regular.woff2); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative; font-family: Geist, sans-serif; color: #fff; text-align: center;
+    background: radial-gradient(ellipse 900px 500px at 50% 0%, #2a2516, #110e08 62%, #0a0804);
+  }
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(#ccff0014 1.4px, transparent 1.4px); background-size: 24px 24px; }
+  .brand { position: absolute; top: 70px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 18px; }
+  .brand svg { width: 76px; height: 76px; }
+  .word { font: 400 76px/1 IS; letter-spacing: -0.02em; }
+  .word i { color: #ccff00; }
+  h1 { position: absolute; top: 190px; left: 0; right: 0; font: 400 108px/1 IS; letter-spacing: -0.02em; }
+  h1 i { color: #ccff00; }
+  .pill { position: absolute; left: 270px; width: 660px; top: 350px; height: 96px; border-radius: 999px; background: #fff; color: #110e08; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; font: 600 44px GeistMono; box-shadow: 0 30px 60px -20px #000; }
+  .pill span { color: #00a805; font-weight: 400; }
+  .url { position: absolute; top: 500px; left: 0; right: 0; font: 500 32px Geist; color: #b7b5a5; }
+  .url b { color: #ccff00; font-weight: 500; }
+  .tag { position: absolute; border-radius: 12px; padding: 8px 16px; font: 600 26px GeistMono; white-space: nowrap; }
+  .tag span { font-weight: 400; opacity: .75; }
+</style>
+</head>
+<body>
+  <div class="dots"></div>
+  <div class="tag" style="left: 70px; top: 120px; background: #2a3306; color: #ccff00; transform: rotate(-3deg)">gm<span>.pons</span></div>
+  <div class="tag" style="right: 60px; top: 150px; background: #231f3d; color: #b7aaf6; transform: rotate(3deg)">legend<span>.pons</span></div>
+  <div class="tag" style="left: 60px; top: 470px; background: #351a28; color: #f3a3c6; transform: rotate(2deg)">nova<span>.pons</span></div>
+  <div class="tag" style="right: 70px; top: 500px; background: #2f2a12; color: #e8d47a; transform: rotate(-2deg)">alpha<span>.pons</span></div>
+  <div class="brand"><!--MARK--><span class="word">Pons<i>ID</i></span></div>
+  <h1>Your name on <i>Robinhood Chain</i>.</h1>
+  <div class="pill"><div>yourname<span>.pons</span></div>
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#110e08" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.6-3.6" /></svg>
+  </div>
+  <p class="url"><b>.pons names</b> · Robinhood Chain</p>
+</body>
+</html>

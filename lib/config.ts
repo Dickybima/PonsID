@@ -1,0 +1,70 @@
+// PonsID site configuration.
+//
+// `contracts: null` runs the site as a preview: search, pricing and every page work with sample
+// data, and nothing is sent on-chain. After `npm run deploy` in /contracts, either paste the
+// addresses from contracts/deployments/robinhood.json into `deployed` below, or pass that file's
+// contents in the NEXT_PUBLIC_PONSID_CONTRACTS environment variable at build time.
+
+export type Contracts = {
+  registrar: `0x${string}`;
+  resolver: `0x${string}`;
+  controller: `0x${string}`;
+  priceSource: `0x${string}`;
+  splitter: `0x${string}`;
+  burner: `0x${string}`;
+  launchpad: `0x${string}`;
+  /** NameMarket (buy/sell names). Optional: the market page says coming soon until it's set. */
+  market?: `0x${string}`;
+  deployBlock: number;
+};
+
+// Written by the deploy script (contracts/scripts/deploy.ts) and the "Deploy contracts" GitHub
+// workflow. `null` until the contracts are on Robinhood Chain.
+import deployment from "./deployment.json";
+const deployed = deployment as Contracts | null;
+
+const fromEnv = process.env.NEXT_PUBLIC_PONSID_CONTRACTS
+  ? (JSON.parse(process.env.NEXT_PUBLIC_PONSID_CONTRACTS) as Contracts)
+  : null;
+
+export const config = {
+  appName: "PonsID",
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://ponsid-gamma.vercel.app",
+  // Official X account. Set NEXT_PUBLIC_X_HANDLE (without @); the X links stay hidden until then.
+  x: { handle: process.env.NEXT_PUBLIC_X_HANDLE ?? "", url: `https://x.com/${process.env.NEXT_PUBLIC_X_HANDLE ?? ""}` },
+  suffix: "pons",
+  // Token bought back and burned with half of every name fee. Placeholder ticker until it launches.
+  burnToken: "PID",
+
+  chain: {
+    name: "Robinhood Chain",
+    chainId: 4663, // Robinhood Chain mainnet (Arbitrum Orbit L2), gas in ETH
+    nativeSymbol: "ETH",
+    // Public RPC is shared and rate-limited: put a provider endpoint first for production.
+    rpc: process.env.NEXT_PUBLIC_ROBINHOOD_RPC ? [process.env.NEXT_PUBLIC_ROBINHOOD_RPC] : ["https://rpc.mainnet.chain.robinhood.com"],
+    explorer: "https://robinhoodchain.blockscout.com",
+  },
+
+  launchpad: {
+    name: "Pons",
+    // Pons's page in the Robinhood Chain ecosystem directory. Replace with the launchpad's own app URL.
+    // Pons launchpad app URL. Set it to the official link before launch.
+    url: process.env.NEXT_PUBLIC_PONS_URL ?? "",
+  },
+
+  pricing: {
+    // Yearly price in USD by name length. Mirrors PonsController's defaults (used in preview).
+    byLength: { 3: 50, 4: 15, 5: 5 } as Record<number, number>,
+    default: 1,
+    extraPerNameAfterTwo: 100,
+    maxNamesPerWallet: 5,
+    previewEthUsd: 3500,
+  },
+
+  burnShare: 0.5,
+  burnAddress: "0x000000000000000000000000000000000000dEaD",
+
+  contracts: fromEnv ?? deployed,
+};
+
+export const isPreview = config.contracts === null;

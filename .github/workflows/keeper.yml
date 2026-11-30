@@ -1,0 +1,47 @@
+# Keeps the ETH/USD price fresh on-chain (name prices are in USD, paid in ETH) and, once the
+# $PID pool is set, runs buybacks. Does nothing until the contracts are deployed.
+#
+# Uses the repository secret KEEPER_KEY, or DEPLOYER_KEY if that is not set. The wallet needs a
+# little ETH on Robinhood Chain for gas and must be the contracts' owner or a registered keeper.
+name: Keeper
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+concurrency: keeper
+
+jobs:
+  keeper:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Skip until deployed and a key is set
+        id: check
+        env:
+          HAS_KEY: ${{ secrets.KEEPER_KEY != '' || secrets.DEPLOYER_KEY != '' }}
+        run: |
+          if [ ! -f deployments/robinhood.json ]; then echo "Not deployed yet."; exit 0; fi
+          if [ "$HAS_KEY" != "true" ]; then echo "No KEEPER_KEY secret: update the price from the deploy page instead."; exit 0; fi
+          echo "deployed=1" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.deployed == '1'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: contracts/package-lock.json
+
+      - if: steps.check.outputs.deployed == '1'
+        run: npm ci
+
+      - name: Update price / buyback
+        if: steps.check.outputs.deployed == '1'
+        env:
+          DEPLOYER_KEY: ${{ secrets.KEEPER_KEY || secrets.DEPLOYER_KEY }}
+        run: npx hardhat run scripts/keeper.ts --network robinhood

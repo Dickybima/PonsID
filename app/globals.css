@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+:root {
+  /* Robinhood Chain palette: warm near-black ink, Robinhood lime (#ccff00) and green (#00c805) */
+  --bg: #f5f6f0;
+  --bg-sunk: #eaece3;
+  --card: #ffffff;
+  --card-2: #fafbf6;
+  --ink: #110e08;
+  --ink-2: #4b4a3f;
+  --ink-3: #87867a;
+  --line: #e2e4d9;
+  --line-2: #cfd2c3;
+  --brand: #00a805;
+  --brand-hover: #008f04;
+  --brand-ink: #0c4a0e;
+  --brand-soft: #e9ffb0;
+  --brand-bright: #00a805;
+  --accent: #ccff00;
+  --glow: transparent;
+  --ok: #00a805;
+  --ok-soft: #dcf7d8;
+  --bad: #d4351c;
+  --bad-soft: #fbe2dc;
+  --dot: #110e0814;
+  --btn-dark: #110e08;
+  --btn-dark-ink: #ffffff;
+  --lime: #ccff00;
+  --lime-hover: #d8ff3d;
+  --lime-ink: #110e08;
+
+  /* pastel tags and panels: background / text */
+  --mint: #ebffb5; --mint-ink: #3b5200;
+  --sky: #dcebf7; --sky-ink: #1f6797;
+  --pink: #fbe2ed; --pink-ink: #b0386f;
+  --butter: #f5eec2; --butter-ink: #7a6410;
+  --peach: #fbe4d4; --peach-ink: #a4511d;
+  --lilac: #e9e5fb; --lilac-ink: #5a47b6;
+
+  --shadow-sm: 0 1px 0 #110e080a, 0 1px 2px #110e080f;
+  --shadow: 0 1px 0 #110e0808, 0 10px 30px -14px #110e0838;
+  --shadow-lg: 0 2px 0 #110e0808, 0 30px 60px -24px #110e0852;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #110e08;
+  --bg-sunk: #0a0804;
+  --card: #1a1710;
+  --card-2: #211d14;
+  --ink: #f5f5ec;
+  --ink-2: #b7b5a5;
+  --ink-3: #7f7c6c;
+  --line: #2b271c;
+  --line-2: #3a3526;
+  --brand: #ccff00;
+  --brand-hover: #d8ff3d;
+  --brand-ink: #ccff00;
+  --brand-soft: #2a3306;
+  --brand-bright: #ccff00;
+  --accent: #ccff00;
+  --glow: #ccff001f;
+  --ok: #3ddc42;
+  --ok-soft: #132a12;
+  --bad: #ff6b55;
+  --bad-soft: #35170f;
+  --dot: #ccff000f;
+  --btn-dark: #ccff00;
+  --btn-dark-ink: #110e08;
+
+  --mint: #252e06; --mint-ink: #ccff00;
+  --sky: #13283a; --sky-ink: #8cc4ef;
+  --pink: #351a28; --pink-ink: #f3a3c6;
+  --butter: #2f2a12; --butter-ink: #e8d47a;
+  --peach: #34211a; --peach-ink: #f2b48b;
+  --lilac: #231f3d; --lilac-ink: #b7aaf6;
+
+  --shadow-sm: 0 1px 0 #0000004d;
+  --shadow: 0 1px 0 #0000004d, 0 14px 34px -16px #000000b3;
+  --shadow-lg: 0 2px 0 #0000004d, 0 30px 70px -24px #000000d9;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-sunk: var(--bg-sunk);
+  --color-card: var(--card);
+  --color-card-2: var(--card-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-mint: var(--mint);
+  --color-mint-ink: var(--mint-ink);
+  --color-sky: var(--sky);
+  --color-sky-ink: var(--sky-ink);
+  --color-pink: var(--pink);
+  --color-pink-ink: var(--pink-ink);
+  --color-butter: var(--butter);
+  --color-butter-ink: var(--butter-ink);
+  --color-peach: var(--peach);
+  --color-peach-ink: var(--peach-ink);
+  --color-lilac: var(--lilac);
+  --color-lilac-ink: var(--lilac-ink);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-display: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
+}
+
+html, body { background: var(--bg); color: var(--ink); }
+body { background-image: radial-gradient(ellipse 1200px 700px at 50% -10%, var(--glow), transparent 60%); background-repeat: no-repeat; }
+body { -webkit-font-smoothing: antialiased; }
+::selection { background: var(--brand-soft); color: var(--brand-ink); }
+
+/* Big serif headlines; .display-i for the italic, brand-colored accent word. */
+.display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; line-height: 1.02; }
+.display-i { font-family: var(--font-display); font-style: italic; color: var(--brand-bright); }
+
+.dots {
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.island {
+  background: color-mix(in oklab, var(--card) 88%, transparent);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  box-shadow: var(--shadow);
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  border-radius: .8rem; padding: .6rem 1rem; font-weight: 500; font-size: .9rem;
+  transition: background .15s, transform .15s, border-color .15s, opacity .15s;
+}
+.btn:active { transform: translateY(1px); }
+/* Robinhood-style lime button with near-black text, in both themes */
+.btn-brand { background: var(--lime); color: var(--lime-ink); font-weight: 600; }
+.btn-brand:hover { background: var(--lime-hover); }
+.btn-dark { background: var(--btn-dark); color: var(--btn-dark-ink); }
+.btn-dark:hover { opacity: .88; }
+.btn-ghost { border: 1px solid var(--line-2); background: var(--card); }
+.btn-ghost:hover { border-color: var(--ink-3); }
+.btn:disabled { opacity: .5; pointer-events: none; }
+
+/* Pastel name tag: <span class="tag tag-mint">gm<span>.pons</span></span> */
+.tag {
+  display: inline-flex; align-items: baseline; border-radius: .5rem; padding: .2rem .55rem;
+  font-family: var(--font-mono); font-weight: 600; white-space: nowrap;
+}
+.tag > span { font-weight: 400; opacity: .75; }
+.tag-mint { background: var(--mint); color: var(--mint-ink); }
+.tag-sky { background: var(--sky); color: var(--sky-ink); }
+.tag-pink { background: var(--pink); color: var(--pink-ink); }
+.tag-butter { background: var(--butter); color: var(--butter-ink); }
+.tag-peach { background: var(--peach); color: var(--peach-ink); }
+.tag-lilac { background: var(--lilac); color: var(--lilac-ink); }
+
+kbd.key {
+  display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.6rem; padding: 0 .4rem;
+  border: 1px solid var(--line-2); border-radius: .4rem; background: var(--bg-sunk);
+  font: 500 11px var(--font-mono); color: var(--ink-3);
+}
+
+.marquee { animation: marquee 40s linear infinite; }
+.marquee:hover { animation-play-state: paused; }
+@keyframes marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+
+.fade-up { animation: fadeUp .6s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+
+.float { animation: float 7s ease-in-out infinite; will-change: transform; backface-visibility: hidden; }
+@keyframes float { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)) } 50% { transform: translateY(-8px) rotate(var(--r, 0deg)) } }
+
+.caret::after { content: ""; display: inline-block; width: 1px; height: 1em; margin-left: 2px; vertical-align: -2px; background: currentColor; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0 } }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee, .fade-up, .float, .caret::after { animation: none; }
+}

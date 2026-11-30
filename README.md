@@ -1,78 +1,53 @@
 # PonsID
 
-The **`.pons`** name service on **Robinhood Chain** (mainnet, Chain ID `4663`).
-Register a name like `you.pons` that points to your wallet address, set it as your primary name, and store an on-chain profile.
+`.pons` names on **Robinhood Chain mainnet** (chain 4663, gas in ETH): claim a readable name, own it as an NFT, and
+launch its ticker on **Pons**. Half of every name fee buys back and burns `$PID`.
 
-## What's in this repo
+- `/` web app (Next.js 16, Tailwind 4, viem)
+- `/contracts` Solidity contracts, tests and deploy scripts ([contracts/README.md](contracts/README.md))
 
-| Folder | Contents |
+## Web app
+
+| Route | What it does |
 | --- | --- |
-| `contracts/PonsID.sol` | Smart contract (ERC-721). Registration, renewal, name → address resolution, primary name (address → name), text records, and fully on-chain NFT metadata and artwork. |
-| `test/` | Hardhat unit tests. |
-| `scripts/deploy.js` | Deploys the contract and writes its address into `web/config.js`. |
-| `web/` | Static website (HTML/CSS/JS + ethers v6). Host it anywhere: Vercel, Netlify, GitHub Pages, Cloudflare Pages. |
+| `/` | Hero search, features, profiles, how it works, FAQ |
+| `/<name>.pons` | Profile (bio, links, token, creator fees) or the claim form if the name is free |
+| `/explore` | Every name and token, with filters and sorting |
+| `/launch` | Your names and their tickers |
+| `/burn` | Buyback & burn figures |
+| `/dashboard` | Your names: extend, set primary |
 
-## Name rules & pricing
-
-- Characters: `a-z`, `0-9`, `-` (not at the start or end), 1–32 characters.
-- Register for 1–10 years; anyone can renew any name. 30-day grace period after expiry.
-- Default yearly prices (the owner can change them with `setPrices`):
-
-| Length | Price / year |
-| --- | --- |
-| 1 character | 0.05 ETH |
-| 2 characters | 0.02 ETH |
-| 3 characters | 0.005 ETH |
-| 4 characters | 0.002 ETH |
-| 5+ characters | 0.0005 ETH |
-
-## Getting started
+Press `Ctrl K` anywhere to search.
 
 ```bash
 npm install
-npm test
-```
-
-> If your machine can't download the Solidity compiler, run `USE_SOLCJS=1 npm test` to use the compiler from the `solc` npm package instead.
-
-### Deploy to Robinhood Chain mainnet
-
-1. Copy `.env.example` to `.env` and set `PRIVATE_KEY` for the deployer wallet. This wallet becomes the contract owner and receives registration fees. It needs a little ETH on Robinhood Chain for gas.
-2. Deploy:
-
-```bash
-npm run deploy:mainnet
-```
-
-3. (Optional) Verify on Blockscout:
-
-```bash
-npx hardhat verify --network robinhood <CONTRACT_ADDRESS> <OWNER_ADDRESS>
-```
-
-To try it on testnet first (Chain ID `46630`, faucet: faucet.testnet.chain.robinhood.com), run `npm run deploy:testnet` and change `chain` in `web/config.js` to the testnet values.
-
-### Run the website
-
-```bash
 npm run dev
 ```
 
-Open http://localhost:3000. For production, upload the contents of `web/` to any static host.
+### Preview vs on-chain
 
-### Owner functions
+With no contract addresses the site runs as a **preview** on sample data, and nothing is sent on-chain.
+After deploying the contracts, give the site their addresses in either of two ways:
 
-- `setPrices([p1, p2, p3, p4, p5])` — yearly prices in wei.
-- `setRegistrationOpen(bool)` — open or close registration.
-- `withdraw(address)` — withdraw the ETH collected from registrations.
+- paste `contracts/deployments/robinhood.json` into `deployed` in `lib/config.ts`, or
+- build with `NEXT_PUBLIC_PONSID_CONTRACTS='<contents of that file>'`.
 
-## Network
+`NEXT_PUBLIC_ROBINHOOD_RPC` overrides the RPC (the public `rpc.mainnet.chain.robinhood.com` is rate-limited; use a provider
+endpoint in production). Names are read from contract events, so once there are many names an indexer will be faster.
 
-| | Mainnet |
-| --- | --- |
-| Chain ID | 4663 |
-| RPC | https://rpc.mainnet.chain.robinhood.com |
-| Explorer | https://robinhoodchain.blockscout.com |
-| Gas token | ETH |
+Everything else (suffix, prices shown in preview, launchpad link, burn token ticker) is in `lib/config.ts`.
 
-The public RPC is rate limited; for heavy traffic, replace `rpcUrls` in `web/config.js` with an Alchemy or QuickNode RPC.
+Other build-time settings (all optional): `NEXT_PUBLIC_SITE_URL` (canonical URL, default `https://ponsid-gamma.vercel.app`),
+`NEXT_PUBLIC_X_HANDLE` (official X account without `@`; X links stay hidden until set) and `NEXT_PUBLIC_PONS_URL`
+(link to the Pons launchpad app).
+
+### Deploying on Vercel
+
+Vercel detects Next.js automatically: no `vercel.json` is needed. The site goes live in preview mode right away and
+switches to on-chain once the contract addresses are in `lib/deployment.json`.
+
+### Before going on-chain
+
+PonsID is a port of MontraID (Elysium). Registration, profiles, primary names and the market work on any EVM chain,
+but the **launch-on-Pons** and **buyback & burn** integration still has to be adapted to Pons's launcher and its
+Uniswap v3 pools. See [contracts/README.md](contracts/README.md#pons-integration-verify-before-deploying).
