@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PonsID — Identitas .pons di Robinhood Chain</title>
+  <meta name="description" content="Daftarkan nama .pons kamu di Robinhood Chain. Satu nama untuk wallet, profil, dan identitas on-chain." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="#/" class="logo"><span class="logo-dot"></span>PonsID</a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#/">Cari Nama</a>
+        <a href="#/names">Nama Saya</a>
+        <a href="#/#pricing">Harga</a>
+        <a href="#/#faq">FAQ</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-primary" id="connectBtn">Connect Wallet</button>
+        <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="banner" id="networkBanner" hidden>
+    Wallet kamu tidak di jaringan Robinhood Chain.
+    <button class="link-btn" id="switchBtn">Ganti jaringan</button>
+  </div>
+  <div class="banner banner-warn" id="configBanner" hidden>
+    Kontrak belum di-deploy. Jalankan <code>npm run deploy:mainnet</code> lalu muat ulang halaman.
+  </div>
+
+  <main>
+    <!-- ================= HOME ================= -->
+    <section id="view-home" class="view">
+      <div class="hero">
+        <div class="container">
+          <span class="pill"><span class="pulse"></span>Live di Robinhood Chain</span>
+          <h1>Satu nama untuk<br /><span class="accent">identitas on-chain</span> kamu</h1>
+          <p class="lead">Ganti alamat wallet panjang <code>0x7a3f…c91e</code> dengan nama yang mudah diingat seperti <b>kamu.pons</b>. Kirim, terima, dan tampil di seluruh ekosistem Robinhood Chain.</p>
+
+          <form class="search" id="searchForm" autocomplete="off">
+            <input id="searchInput" placeholder="Cari nama kamu…" maxlength="32" spellcheck="false" />
+            <span class="search-tld">.pons</span>
+            <button class="btn btn-primary" type="submit">Cari</button>
+          </form>
+          <p class="hint" id="searchHint">Huruf kecil a–z, angka 0–9, dan tanda hubung (-). Maks. 32 karakter.</p>
+
+          <div class="result" id="result" hidden></div>
+
+          <div class="stats">
+            <div><b id="statTotal">—</b><span>Nama terdaftar</span></div>
+            <div><b>4663</b><span>Chain ID</span></div>
+            <div><b>ERC-721</b><span>Nama = NFT</span></div>
+          </div>
+        </div>
+      </div>
+
+      <section class="container section" id="features">
+        <h2>Kenapa PonsID?</h2>
+        <div class="grid grid-3">
+          <div class="card feature"><div class="icon">⚡</div><h3>Alamat yang mudah dibaca</h3><p>Kirim aset ke <b>nama.pons</b> alih-alih menyalin 42 karakter alamat hex.</p></div>
+          <div class="card feature"><div class="icon">🪪</div><h3>Primary name</h3><p>Jadikan nama kamu identitas utama wallet — tampil otomatis di dApp yang mendukung reverse lookup.</p></div>
+          <div class="card feature"><div class="icon">🖼️</div><h3>Milikmu sepenuhnya</h3><p>Setiap nama adalah NFT ERC-721 dengan gambar on-chain. Bisa dipindah, dijual, atau dihadiahkan.</p></div>
+          <div class="card feature"><div class="icon">📝</div><h3>Profil on-chain</h3><p>Simpan avatar, X/Twitter, website, dan email sebagai text record di nama kamu.</p></div>
+          <div class="card feature"><div class="icon">🔗</div><h3>Native Robinhood Chain</h3><p>Dibangun di L2 berbasis Arbitrum milik Robinhood — biaya gas murah dan cepat.</p></div>
+          <div class="card feature"><div class="icon">🛡️</div><h3>Tanpa perantara</h3><p>Semua data tersimpan di smart contract. Tidak ada akun, tidak ada server.</p></div>
+        </div>
+      </section>
+
+      <section class="container section" id="how">
+        <h2>Cara kerjanya</h2>
+        <div class="grid grid-3 steps">
+          <div class="card step"><span class="num">1</span><h3>Cari nama</h3><p>Ketik nama yang kamu mau dan cek apakah masih tersedia.</p></div>
+          <div class="card step"><span class="num">2</span><h3>Connect wallet</h3><p>Hubungkan wallet EVM (MetaMask, Rabby, Robinhood Wallet, dll.) di Robinhood Chain.</p></div>
+          <div class="card step"><span class="num">3</span><h3>Daftar & gunakan</h3><p>Pilih durasi, bayar dengan ETH, dan nama langsung jadi primary name wallet kamu.</p></div>
+        </div>
+      </section>
+
+      <section class="container section" id="pricing">
+        <h2>Harga per tahun</h2>
+        <p class="muted center">Semakin pendek nama, semakin langka. Dibayar dengan ETH di Robinhood Chain.</p>
+        <div class="grid grid-5" id="pricingGrid">
+          <div class="card price"><span class="len">1 karakter</span><b data-price="0">0.05 ETH</b></div>
+          <div class="card price"><span class="len">2 karakter</span><b data-price="1">0.02 ETH</b></div>
+          <div class="card price"><span class="len">3 karakter</span><b data-price="2">0.005 ETH</b></div>
+          <div class="card price"><span class="len">4 karakter</span><b data-price="3">0.002 ETH</b></div>
+          <div class="card price highlight"><span class="len">5+ karakter</span><b data-price="4">0.0005 ETH</b></div>
+        </div>
+      </section>
+
+      <section class="container section" id="faq">
+        <h2>FAQ</h2>
+        <div class="faq">
+          <details><summary>Apa itu PonsID?</summary><p>PonsID adalah layanan nama (name service) di Robinhood Chain. Kamu bisa mendaftarkan nama <b>.pons</b> yang menunjuk ke alamat wallet kamu.</p></details>
+          <details><summary>Jaringan apa yang digunakan?</summary><p>Robinhood Chain mainnet (Chain ID 4663), Layer-2 berbasis Arbitrum. Biaya pendaftaran dan gas dibayar dengan ETH.</p></details>
+          <details><summary>Berapa lama nama aktif?</summary><p>Kamu bisa mendaftar 1–10 tahun dan memperpanjang kapan saja. Setelah kedaluwarsa ada masa tenggang 30 hari khusus untuk perpanjangan sebelum nama bisa didaftarkan orang lain.</p></details>
+          <details><summary>Apakah nama saya bisa dipindahkan atau dijual?</summary><p>Ya. Setiap nama adalah NFT ERC-721. Saat dipindahkan, nama otomatis menunjuk ke pemilik baru.</p></details>
+          <details><summary>Apa itu primary name?</summary><p>Primary name adalah nama yang ditampilkan untuk alamat wallet kamu (reverse resolution). Nama pertama yang kamu daftarkan otomatis jadi primary name; kamu bisa menggantinya di halaman Nama Saya.</p></details>
+          <details><summary>Karakter apa saja yang diperbolehkan?</summary><p>Huruf kecil a–z, angka 0–9, dan tanda hubung (tidak boleh di awal/akhir). Panjang 1–32 karakter.</p></details>
+        </div>
+      </section>
+    </section>
+
+    <!-- ================= MY NAMES ================= -->
+    <section id="view-names" class="view container section" hidden>
+      <h2>Nama Saya</h2>
+      <p class="muted" id="namesSub">Connect wallet untuk melihat nama kamu.</p>
+      <div class="grid grid-3" id="namesGrid"></div>
+    </section>
+
+    <!-- ================= NAME PROFILE ================= -->
+    <section id="view-profile" class="view container section" hidden>
+      <div id="profile"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <a href="#/" class="logo"><span class="logo-dot"></span>PonsID</a>
+        <p class="muted">Name service .pons di Robinhood Chain.</p>
+      </div>
+      <div class="footer-links">
+        <a id="contractLink" target="_blank" rel="noopener">Smart Contract</a>
+        <a href="https://robinhoodchain.blockscout.com" target="_blank" rel="noopener">Explorer</a>
+        <a href="https://docs.robinhood.com/chain/" target="_blank" rel="noopener">Robinhood Chain Docs</a>
+      </div>
+    </div>
+    <div class="container copyright">© <span id="year"></span> PonsID. Bukan produk resmi Robinhood.</div>
+  </footer>
+
+  <!-- Modal -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-box">
+      <button class="modal-close" id="modalClose" aria-label="Tutup">×</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="vendor/ethers.umd.min.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

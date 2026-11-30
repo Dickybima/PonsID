@@ -1,0 +1,35 @@
+{
+  "name": "ponsid",
+  "version": "1.0.0",
+  "description": "PonsID — .pons name service on Robinhood Chain",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:mainnet": "hardhat run scripts/deploy.js --network robinhood",
+    "deploy:testnet": "hardhat run scripts/deploy.js --network robinhoodTestnet",
+    "verify:mainnet": "hardhat verify --network robinhood",
+    "dev": "npx --yes serve web -l 3000"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dickybima/PonsID.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Dickybima/PonsID/issues"
+  },
+  "homepage": "https://github.com/Dickybima/PonsID#readme",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-chai-matchers": "^2.0.8",
+    "@nomicfoundation/hardhat-ethers": "^3.0.8",
+    "@nomicfoundation/hardhat-network-helpers": "^1.0.12",
+    "@nomicfoundation/hardhat-verify": "^2.0.12",
+    "@openzeppelin/contracts": "^5.1.0",
+    "chai": "^4.5.0",
+    "dotenv": "^16.4.5",
+    "ethers": "^6.13.4",
+    "hardhat": "^2.22.17",
+    "solc": "^0.8.24"
+  }
+}
