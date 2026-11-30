@@ -34,6 +34,8 @@ export const config = {
   // Official X account (NEXT_PUBLIC_X_HANDLE overrides it, without @).
   x: { handle: process.env.NEXT_PUBLIC_X_HANDLE ?? "PonsIDxyz", url: `https://x.com/${process.env.NEXT_PUBLIC_X_HANDLE ?? "PonsIDxyz"}` },
   suffix: "pons",
+  // Privy app (wallet connection). The app ID is public; allowed domains are set in the Privy dashboard.
+  privyAppId: process.env.NEXT_PUBLIC_PRIVY_APP_ID ?? "cmx3mpawv023k0hjxppzpllat",
   // Token bought back and burned with half of every name fee. Placeholder ticker until it launches.
   burnToken: "PID",
 

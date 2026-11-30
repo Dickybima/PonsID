@@ -5,6 +5,7 @@ import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import "./globals.css";
 import { StoreProvider } from "@/lib/store";
+import { PrivyProviders } from "@/components/PrivyProviders";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { config, isPreview } from "@/lib/config";
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-screen font-sans">
+        <PrivyProviders>
         <StoreProvider>
           <Header />
           <main className="pt-[6.75rem] sm:pt-16">{children}</main>
@@ -60,6 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           )}
           <Footer />
         </StoreProvider>
+        </PrivyProviders>
       </body>
     </html>
   );

@@ -10,8 +10,8 @@ import { SAMPLE_NAMES, SAMPLE_STATS, PREVIEW_WALLET, type NameRecord } from "./s
 import { priceUsd, tickerOf, usdToNative } from "./names";
 import { isPreview } from "./config";
 import * as chain from "./chain";
-import { findWallet, type DetectedWallet } from "./wallets";
-import { WalletModal } from "@/components/WalletModal";
+import { getAddress } from "viem";
+import { useLogin, usePrivy, useWallets } from "@privy-io/react-auth";
 
 export type Quote = { usd: number; eth: number };
 export type LaunchOptions = { image: string; description: string; x: string; website: string; firstBuyEth: number };
@@ -156,7 +156,6 @@ function PreviewStore({ children }: { children: React.ReactNode }) {
 
 // ------------------------------------------------------------------ on-chain
 
-const WALLET_KEY = "ponsid-wallet";
 
 function ChainStore({ children }: { children: React.ReactNode }) {
   const [wallet, setWallet] = useState<Address | null>(null);
@@ -166,8 +165,15 @@ function ChainStore({ children }: { children: React.ReactNode }) {
   const [primary, setPrimaryState] = useState<string | null>(null);
   const [stats, setStats] = useState<Store["stats"]>(null);
   const [sales, setSales] = useState<Store["sales"]>([]);
-  const [picker, setPicker] = useState(false);
-  const pickerDone = useRef<(() => void) | null>(null);
+  // Resolves the promise returned by connect() once a wallet is ready or the Privy modal closes.
+  const pending = useRef<(() => void) | null>(null);
+  const settle = () => {
+    pending.current?.();
+    pending.current = null;
+  };
+  const { ready, authenticated, logout, connectWallet: privyConnectWallet } = usePrivy();
+  const { wallets, ready: walletsReady } = useWallets();
+  const { login } = useLogin({ onError: settle });
 
   const refresh = useCallback(async () => {
     try {
@@ -194,49 +200,38 @@ function ChainStore({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Follow account switches in whichever wallet is connected.
-  const listenTo = useCallback((w: DetectedWallet) => {
-    const onAccounts = (a: unknown) => setWallet(((a as Address[])[0] as Address) ?? null);
-    w.provider.on?.("accountsChanged", onAccounts);
-  }, []);
-
   useEffect(() => {
     refresh();
-    // Reconnect silently to the wallet picked last time, if it already authorised this site.
-    let rdns: string | null = null;
-    try {
-      rdns = localStorage.getItem(WALLET_KEY);
-    } catch {}
-    if (rdns) {
-      findWallet(rdns)
-        .then(async (w) => {
-          if (!w) return;
-          const a = await chain.resumeWallet(w.provider);
-          if (a) {
-            setWallet(a);
-            listenTo(w);
-          }
-        })
-        .catch(() => {});
-    }
-  }, [refresh, listenTo]);
+  }, [refresh]);
 
-  const pick = async (w: DetectedWallet) => {
-    const a = await chain.connectWallet(w.provider);
-    setWallet(a);
-    listenTo(w);
-    try {
-      localStorage.setItem(WALLET_KEY, w.info.rdns);
-    } catch {}
-    setPicker(false);
-    pickerDone.current?.();
-    pickerDone.current = null;
-  };
-  const closePicker = () => {
-    setPicker(false);
-    pickerDone.current?.();
-    pickerDone.current = null;
-  };
+  // Privy is the source of truth for the connected wallet: use the most recently connected one.
+  const active = authenticated && walletsReady ? wallets[0] : undefined;
+  useEffect(() => {
+    if (!ready) return;
+    if (!active) {
+      chain.disconnectWallet();
+      setWallet(null);
+      if (authenticated && walletsReady) settle();
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        await active.switchChain(chain.robinhood.id).catch(() => {});
+        const provider = await active.getEthereumProvider();
+        await chain.connectWallet(provider as Parameters<typeof chain.connectWallet>[0]);
+        if (!cancelled) setWallet(getAddress(active.address));
+      } catch (e) {
+        if (!cancelled) setError(errorText(e));
+      } finally {
+        settle();
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, authenticated, walletsReady, active?.address]);
 
   useEffect(() => {
     if (!wallet) return setPrimaryState(null);
@@ -267,18 +262,20 @@ function ChainStore({ children }: { children: React.ReactNode }) {
 
   const value: Store = {
     wallet,
-    // Opens the wallet picker; resolves once a wallet is connected or the picker is closed.
+    // Opens Privy (log in, or connect a wallet when logged in without one); resolves once a wallet
+    // is ready or the modal is closed.
     connect: () =>
       new Promise<void>((resolve) => {
-        pickerDone.current = resolve;
-        setPicker(true);
+        settle();
+        pending.current = resolve;
+        if (!authenticated) login();
+        else if (wallets.length === 0) privyConnectWallet();
+        else settle();
       }),
     disconnect: () => {
       chain.disconnectWallet();
       setWallet(null);
-      try {
-        localStorage.removeItem(WALLET_KEY);
-      } catch {}
+      logout().catch(() => {});
     },
     loading,
     error,
@@ -306,7 +303,6 @@ function ChainStore({ children }: { children: React.ReactNode }) {
   return (
     <Ctx.Provider value={value}>
       {children}
-      <WalletModal open={picker} onClose={closePicker} onPick={pick} />
     </Ctx.Provider>
   );
 }
