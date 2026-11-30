@@ -1,1 +1,13 @@
-null
+{
+  "chainId": 4663,
+  "deployBlock": 126624505,
+  "deployedAt": "2026-11-30T15:32:18.983Z",
+  "registrar": "0x287805849ab6bed39aee8cf13e8a6c40c9662243",
+  "resolver": "0x4b2accefa13a705b495b5f1775c1b290d1105cb5",
+  "controller": "0xf9eddb14cb5560018c65895e1295b99b9b139aa5",
+  "priceSource": "0x5629172453e72dfe95d48a242c571791ff646986",
+  "splitter": "0x4f9a20d63ae5aeb07cd420156a1fbe61aac7b599",
+  "market": "0x183e9d2f7a77336b1666f555410edec87ec3c533",
+  "owner": "0x11b8dd7feCf3d0235aDa3E4822Eba087Ca8125C2",
+  "team": "0x11b8dd7feCf3d0235aDa3E4822Eba087Ca8125C2"
+}
