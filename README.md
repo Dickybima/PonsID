@@ -26,7 +26,7 @@ npm run dev
 
 ## Going live on Robinhood Chain mainnet
 
-1. Open **`/deploy`** on the site (for example `https://ponsid-gamma.vercel.app/deploy`) in a browser with MetaMask or
+1. Open **`/deploy`** on the site (for example `https://www.ponsid.xyz/deploy`) in a browser with MetaMask or
    Rabby, holding about 0.01–0.05 ETH on Robinhood Chain. That wallet becomes the admin.
 2. Enter the team address (receives the fees), check the ETH price, press **Deploy** and approve 7 transactions:
    registrar, resolver, price source, fee splitter (100% to the team), controller, market, and wiring.
@@ -53,7 +53,7 @@ endpoint in production). Names are read from contract events, so once there are 
 
 Everything else (suffix, prices shown in preview, launchpad link, burn token ticker) is in `lib/config.ts`.
 
-Other build-time settings (all optional): `NEXT_PUBLIC_SITE_URL` (canonical URL, default `https://ponsid-gamma.vercel.app`),
+Other build-time settings (all optional): `NEXT_PUBLIC_SITE_URL` (canonical URL, default `https://www.ponsid.xyz`),
 `NEXT_PUBLIC_X_HANDLE` (official X account without `@`, default `PonsIDxyz`) and `NEXT_PUBLIC_PONS_URL`
 (link to the Pons launchpad app).
 

@@ -30,7 +30,7 @@ const fromEnv = process.env.NEXT_PUBLIC_PONSID_CONTRACTS
 
 export const config = {
   appName: "PonsID",
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://ponsid-gamma.vercel.app",
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.ponsid.xyz",
   // Official X account (NEXT_PUBLIC_X_HANDLE overrides it, without @).
   x: { handle: process.env.NEXT_PUBLIC_X_HANDLE ?? "PonsIDxyz", url: `https://x.com/${process.env.NEXT_PUBLIC_X_HANDLE ?? "PonsIDxyz"}` },
   suffix: "pons",

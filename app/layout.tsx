@@ -22,14 +22,14 @@ export const metadata: Metadata = {
     siteName: "PonsID",
     title: "PonsID · Your name on Robinhood Chain",
     description,
-    images: [{ url: "/brand/ponsid-og.png?v=3", width: 1200, height: 630, alt: "PonsID" }],
+    images: [{ url: "/brand/ponsid-og.png?v=4", width: 1200, height: 630, alt: "PonsID" }],
   },
   twitter: {
     card: "summary_large_image",
     ...(config.x.handle ? { site: `@${config.x.handle}`, creator: `@${config.x.handle}` } : {}),
     title: "PonsID · Your name on Robinhood Chain",
     description,
-    images: ["/brand/ponsid-og.png?v=3"],
+    images: ["/brand/ponsid-og.png?v=4"],
   },
 };
 
