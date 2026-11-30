@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { NameSearch } from "@/components/NameSearch";
 import { Avatar } from "@/components/Avatar";
+import { LogoMark } from "@/components/Logo";
 import { useStore } from "@/lib/store";
 import { config } from "@/lib/config";
 import { formatUsd, fullName } from "@/lib/names";
@@ -42,19 +43,6 @@ const FAQ = [
   },
 ];
 
-// Where the floating name tags sit around the hero (percent of the hero box).
-const SPOTS = [
-  { x: 6, y: 14, s: 1.15, r: -2, sm: true },
-  { x: 30, y: 12, s: 0.85, r: 2 },
-  { x: 72, y: 12, s: 0.95, r: -1 },
-  { x: 86, y: 30, s: 1.1, r: 2, sm: true },
-  { x: 15, y: 38, s: 0.9, r: 1 },
-  { x: 78, y: 55, s: 0.85, r: -2 },
-  { x: 4, y: 60, s: 0.95, r: 2, sm: true },
-  { x: 86, y: 76, s: 0.95, r: -1, sm: true },
-  { x: 14, y: 84, s: 1.1, r: -1 },
-  { x: 62, y: 88, s: 0.85, r: 1 },
-];
 const FALLBACK = ["gm", "legend", "anon", "wagmi", "nova", "eth", "pixel", "agent", "satoshi", "robinhood"];
 
 function Tag({ label, color, className = "" }: { label: string; color: Color; className?: string }) {
@@ -216,70 +204,74 @@ const PANELS: { color: Color; title: string; body: React.ReactNode; visual: Reac
 ];
 
 function Features() {
-  const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  useEffect(() => {
-    if (paused) return;
-    const t = setInterval(() => setActive((a) => (a + 1) % PANELS.length), 7000);
-    return () => clearInterval(t);
-  }, [paused]);
-
   return (
-    <section className="mx-auto max-w-6xl px-4 py-16 sm:px-5" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      {/* Phones: panels stacked */}
-      <div className="space-y-4 md:hidden">
+    <section id="features" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-20 sm:px-5">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <h2 className="display max-w-lg text-5xl sm:text-6xl">
+          One name, <span className="display-i">many jobs</span>
+        </h2>
+        <p className="max-w-sm text-ink-2">Trade it, get paid with it, and show up with the same face in every app on {config.chain.name}.</p>
+      </div>
+      <div className="mt-10 grid gap-4 md:grid-cols-5 md:grid-rows-2">
         {PANELS.map((p, i) => (
-          <div key={p.title} className="rounded-3xl p-6" style={{ background: `var(--${p.color})`, color: `var(--${p.color}-ink)` }}>
-            <p className="font-mono text-xs">0{i + 1}</p>
-            <h2 className="display mt-2 text-4xl">{p.title}</h2>
-            <p className="mt-3 text-sm leading-relaxed">{p.body}</p>
-            <div className="dots mt-6 flex justify-center rounded-2xl bg-card/60 p-5">{p.visual}</div>
+          <div
+            key={p.title}
+            className={`flex flex-col rounded-3xl p-6 sm:p-7 ${i === 0 ? "md:col-span-3 md:row-span-2" : "md:col-span-2"}`}
+            style={{ background: `var(--${p.color})`, color: `var(--${p.color}-ink)` }}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className={`display ${i === 0 ? "text-5xl" : "text-4xl"}`}>{p.title}</h3>
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-current font-mono text-xs">{i + 1}</span>
+            </div>
+            <p className="mt-3 max-w-md text-[15px] leading-relaxed">{p.body}</p>
+            <div className={`dots mt-6 flex flex-1 items-center justify-center rounded-2xl bg-card/55 ${i === 0 ? "p-8 md:min-h-[300px]" : "p-5"}`}>{p.visual}</div>
           </div>
         ))}
       </div>
-
-      {/* Desktop: accordion carousel */}
-      <div className="hidden h-[460px] gap-2 md:flex">
-        {PANELS.map((p, i) => {
-          const on = i === active;
-          return (
-            <div
-              key={p.title}
-              onClick={() => setActive(i)}
-              className={`relative overflow-hidden rounded-3xl transition-all duration-500 ease-out ${on ? "flex-[12]" : "flex-1 cursor-pointer hover:brightness-[.98]"}`}
-              style={{ background: `var(--${p.color})`, color: `var(--${p.color}-ink)` }}
-            >
-              {!on && <span className="absolute left-1/2 top-5 -translate-x-1/2 font-mono text-xs">0{i + 1}</span>}
-              <div className={`grid h-full grid-cols-2 gap-6 p-8 transition-opacity duration-300 ${on ? "opacity-100" : "pointer-events-none opacity-0"}`}>
-                <div>
-                  <p className="font-mono text-xs">0{i + 1}</p>
-                  <h2 className="display mt-3 text-5xl">{p.title}</h2>
-                  <p className="mt-4 max-w-sm text-[15px] leading-relaxed">{p.body}</p>
-                </div>
-                <div className="dots flex items-center justify-center rounded-2xl bg-card/55 p-6">{p.visual}</div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      <div className="mt-5 hidden items-center justify-center gap-3 md:flex">
-        <button aria-label="Previous" onClick={() => setActive((a) => (a + PANELS.length - 1) % PANELS.length)} className="rounded-lg p-1.5 text-ink-2 hover:bg-bg-sunk">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m15 18-6-6 6-6" /></svg>
-        </button>
-        {PANELS.map((p, i) => (
-          <button
-            key={p.title}
-            aria-label={`Show ${p.title}`}
-            onClick={() => setActive(i)}
-            className="h-3 w-3 rounded-[3px] border-2 transition"
-            style={{ borderColor: `var(--${p.color}-ink)`, background: i === active ? `var(--${p.color}-ink)` : "transparent" }}
-          />
-        ))}
-        <button aria-label="Next" onClick={() => setActive((a) => (a + 1) % PANELS.length)} className="rounded-lg p-1.5 text-ink-2 hover:bg-bg-sunk">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m9 18 6-6-6-6" /></svg>
-        </button>
-      </div>
     </section>
+  );
+}
+
+/** The hero's right side: a stack of ID cards. */
+function IdCards({ label }: { label: string }) {
+  return (
+    <div className="relative mx-auto h-[330px] w-full max-w-[400px] sm:h-[360px]">
+      <div className="absolute inset-x-6 top-2 h-[270px] rotate-[7deg] rounded-[1.75rem] border border-line bg-[var(--mint)] shadow-[var(--shadow)]" />
+      <div className="absolute inset-x-3 top-1 h-[270px] -rotate-[4deg] rounded-[1.75rem] border border-line bg-card shadow-[var(--shadow)]" />
+      <div className="float absolute inset-x-0 top-6 rounded-[1.75rem] bg-[#110e08] p-6 text-[#f5f5ec] shadow-[var(--shadow-lg)]" style={{ ["--r" as string]: "0deg" }}>
+        <div className="flex items-center justify-between">
+          <span className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#b7b5a5]">
+            <LogoMark size={22} /> ID card
+          </span>
+          <span className="rounded-full border border-[#3a3526] px-2.5 py-1 font-mono text-[10px] text-[#ccff00]">chain {config.chain.chainId}</span>
+        </div>
+        <div className="mt-6 flex items-center gap-4">
+          <Avatar label={label} size={64} />
+          <div className="min-w-0">
+            <p className="truncate font-mono text-2xl font-semibold">
+              {label}
+              <span className="text-[#ccff00]">.{S}</span>
+            </p>
+            <p className="mt-1 text-xs text-[#b7b5a5]">Primary name · owned as an NFT</p>
+          </div>
+        </div>
+        <dl className="mt-6 grid grid-cols-2 gap-3 text-xs">
+          <div className="rounded-xl bg-[#1a1710] p-3">
+            <dt className="text-[#7f7c6c]">Resolves to</dt>
+            <dd className="mt-1 font-mono">0x90F7…5f60</dd>
+          </div>
+          <div className="rounded-xl bg-[#1a1710] p-3">
+            <dt className="text-[#7f7c6c]">Paid in</dt>
+            <dd className="mt-1 font-mono">{N} · yearly</dd>
+          </div>
+        </dl>
+        <div className="mt-5 flex h-6 items-end gap-[3px]" aria-hidden="true">
+          {Array.from({ length: 42 }, (_, i) => (
+            <span key={i} className="w-[3px] rounded-sm bg-[#3a3526]" style={{ height: `${30 + ((i * 37) % 70)}%` }} />
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -287,153 +279,169 @@ function Features() {
 
 export default function Home() {
   const { names } = useStore();
-  const labels = [...names.map((n) => n.label), ...FALLBACK].filter((l, i, a) => a.indexOf(l) === i).slice(0, SPOTS.length);
+  const labels = [...names.map((n) => n.label), ...FALLBACK].filter((l, i, a) => a.indexOf(l) === i).slice(0, 12);
   const forSale = names.filter((n) => n.listing).length;
   const owners = new Set(names.map((n) => n.owner.toLowerCase())).size;
   const [open, setOpen] = useState(0);
 
   return (
-    <div className="-mt-28 sm:-mt-24">
-      {/* Hero */}
-      <section className="dots relative flex min-h-[100svh] items-center overflow-hidden px-4 pb-20 pt-32">
-        {labels.map((l, i) => {
-          const s = SPOTS[i];
-          const color = COLORS[i % COLORS.length];
-          return (
-            <Link
-              key={l}
-              href={`/${fullName(l)}`}
-              className={`float absolute z-0 ${s.sm ? "" : "hidden md:block"}`}
-              style={{ left: `${s.x}%`, top: `${s.y}%`, fontSize: `${s.s * (s.sm ? 13 : 16)}px`, animationDelay: `${-i * 0.9}s`, ["--r" as string]: `${s.r}deg` }}
-            >
-              <span className="relative inline-block">
-                <Tag label={l} color={color} className="shadow-[var(--shadow-sm)] transition hover:scale-105" />
-                <span
-                  className="absolute h-2 w-2 rounded-[2px]"
-                  style={{ background: `var(--${color}-ink)`, [i % 2 ? "right" : "left"]: -6, [i % 3 ? "bottom" : "top"]: -6 } as React.CSSProperties}
-                />
-              </span>
-            </Link>
-          );
-        })}
+    <div>
+      {/* Hero: copy and search on the left, ID cards on the right */}
+      <section className="relative overflow-hidden">
+        <div className="dots absolute inset-y-0 right-0 hidden w-1/2 [mask-image:linear-gradient(to_left,black,transparent)] lg:block" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-5 lg:grid-cols-[1.15fr_.85fr] lg:py-24">
+          <div>
+            <span className="fade-up inline-flex items-center gap-2 rounded-full border border-line bg-card px-3 py-1 text-xs font-medium text-ink-2">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--ok)]" /> Live on {config.chain.name}
+            </span>
+            <h1 className="display fade-up mt-6 text-[3.3rem] sm:text-[5.4rem]">
+              Your name,
+              <br />
+              <span className="display-i">bridged</span> onchain.
+            </h1>
+            <p className="fade-up mt-5 max-w-md text-[17px] leading-relaxed text-ink-2">
+              Swap a 42-character address for one <span className="font-mono text-ink">.{S}</span> name you own as an NFT. Use it
+              everywhere, or sell it on the market.
+            </p>
 
-        <div className="relative z-10 mx-auto w-full max-w-2xl text-center">
-          <h1 className="display fade-up text-[3.6rem] sm:text-[6.5rem]">
-            <span className="display-i">Claim</span> your name
-          </h1>
-          <p className="fade-up mx-auto mt-5 max-w-md text-[17px] leading-relaxed text-ink-2">
-            A <span className="font-mono text-ink">.{S}</span> name you own on {config.chain.name}, that you can keep, use, or sell.
-          </p>
-
-          <div className="fade-up mx-auto mt-10 max-w-xl text-left">
-            <div className="mb-3 flex items-center justify-between gap-3 px-1 text-sm">
-              <span className="flex shrink-0 items-center gap-2 font-medium">
-                <span className="h-2 w-2 rounded-full bg-brand" /> PonsID names
-              </span>
-              <Typewriter />
+            <div className="fade-up mt-8 max-w-xl">
+              <div className="mb-3 flex items-center justify-between gap-3 px-1 text-sm">
+                <span className="shrink-0 font-mono text-xs uppercase tracking-wider text-ink-3">Check a name</span>
+                <Typewriter />
+              </div>
+              <NameSearch large />
             </div>
-            <NameSearch large />
-            <p className="mt-3 px-1 text-sm text-ink-3">Start typing to check if a name is free. Paste an address to see its names.</p>
-          </div>
-        </div>
 
-        <a href="#features" className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 text-sm text-ink-2 hover:text-ink">
-          Scroll to explore
-          <span className="grid h-6 w-6 place-items-center rounded-md border border-line bg-card">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="m6 9 6 6 6-6" /></svg>
-          </span>
-        </a>
+            <dl className="mt-10 grid max-w-md grid-cols-3 divide-x divide-line border-y border-line">
+              {[
+                [names.length, names.length === 1 ? "name" : "names"],
+                [forSale, "for sale"],
+                [owners, owners === 1 ? "owner" : "owners"],
+              ].map(([n, l]) => (
+                <div key={l as string} className="px-4 py-3 first:pl-0">
+                  <dd className="display text-4xl">
+                    <CountUp to={n as number} />
+                  </dd>
+                  <dt className="mt-1 text-xs text-ink-3">{l}</dt>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <IdCards label={labels[0] ?? "nova"} />
+        </div>
       </section>
 
-      <div id="features" className="scroll-mt-20">
-        <Features />
+      {/* Name ticker */}
+      <div className="overflow-hidden border-y border-line bg-card py-3">
+        <div className="marquee flex w-max gap-3">
+          {[...labels, ...labels].map((l, i) => (
+            <Link key={`${l}-${i}`} href={`/${fullName(l)}`} className="shrink-0">
+              <Tag label={l} color={COLORS[i % COLORS.length]} className="text-sm transition hover:scale-105" />
+            </Link>
+          ))}
+        </div>
       </div>
 
-      {/* Profiles */}
-      <section className="mx-auto max-w-6xl px-5 py-16">
-        <h2 className="display max-w-xl text-5xl sm:text-6xl">
-          A profile that <span className="display-i">follows</span> your name
-        </h2>
-        <p className="mt-4 max-w-xl text-ink-2">Every .{S} name gets its own avatar, a bio and links. Same name, same face, in every app that reads it.</p>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {names.slice(0, 6).map((n, i) => (
-            <Link key={n.label} href={`/${fullName(n.label)}`} className="card block p-5 transition hover:-translate-y-1 hover:shadow-[var(--shadow)]">
-              <div className="flex items-center gap-3">
-                <Avatar label={n.label} size={44} />
-                <div className="min-w-0">
-                  <Tag label={n.label} color={COLORS[i % COLORS.length]} className="text-sm" />
-                  <p className="mt-1 text-xs text-ink-3">
-                    Since {new Date(n.registeredAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
-                  </p>
+      <Features />
+
+      {/* Steps: a horizontal timeline */}
+      <section className="border-y border-line bg-card">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-5">
+          <p className="font-mono text-xs uppercase tracking-wider text-ink-3">How it works</p>
+          <h2 className="display mt-3 text-5xl sm:text-6xl">
+            Search, claim, <span className="display-i">keep</span>.
+          </h2>
+          <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-6">
+            {[
+              { t: "Search", d: "Check any name instantly. 3 to 63 characters: a-z, 0-9 and hyphens.", tag: <Tag label={S} color="mint" /> },
+              { t: "Claim", d: `Pay in ${N} at the live price. The name lands in your wallet as an NFT and can be your primary name.`, tag: <span className="font-mono text-sm">{formatUsd(config.pricing.default)} / year</span> },
+              { t: "Keep or sell", d: `Use it as your name, or list it for sale in ${N}. Buy other names straight from their owners.`, tag: <span className="font-mono text-sm">for sale · 5 {N}</span> },
+            ].map((s, i) => (
+              <li key={s.t} className="relative">
+                <div className="flex items-center gap-4">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--lime)] font-mono text-sm font-semibold text-[#110e08]">
+                    {i + 1}
+                  </span>
+                  {i < 2 && <span className="hidden h-px flex-1 border-t-2 border-dashed border-line-2 md:block" />}
                 </div>
-                {n.listing && <span className="ml-auto rounded-full bg-ok-soft px-2 py-0.5 font-mono text-[11px] text-ok">for sale</span>}
+                <h3 className="display mt-5 text-4xl">{s.t}</h3>
+                <p className="mt-2 max-w-xs text-sm leading-relaxed text-ink-2">{s.d}</p>
+                <div className="mt-4 inline-block rounded-xl border border-line bg-bg px-3 py-2">{s.tag}</div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Profiles: heading on the left, a list on the right */}
+      <section className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-5 lg:grid-cols-[2fr_3fr]">
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <h2 className="display text-5xl sm:text-6xl">
+            A profile that <span className="display-i">follows</span> your name
+          </h2>
+          <p className="mt-4 text-ink-2">Every .{S} name gets its own avatar, a bio and links. Same name, same face, in every app that reads it.</p>
+          <Link href="/explore" className="btn btn-ghost mt-6 !rounded-full">
+            Explore all names
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </Link>
+        </div>
+        <div className="card divide-y divide-line overflow-hidden p-0">
+          {names.slice(0, 6).map((n, i) => (
+            <Link key={n.label} href={`/${fullName(n.label)}`} className="flex items-center gap-4 px-5 py-4 transition hover:bg-bg-sunk">
+              <Avatar label={n.label} size={44} />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  <Tag label={n.label} color={COLORS[i % COLORS.length]} className="text-sm" />
+                  {n.listing && <span className="rounded-full bg-ok-soft px-2 py-0.5 font-mono text-[11px] text-ok">for sale</span>}
+                </div>
+                <p className="mt-1 truncate text-sm text-ink-2">{n.bio || "No bio yet."}</p>
               </div>
-              <p className="mt-4 line-clamp-2 min-h-[2.5rem] text-sm text-ink-2">{n.bio || "No bio yet."}</p>
+              <span className="hidden shrink-0 text-xs text-ink-3 sm:block">
+                {new Date(n.registeredAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+              </span>
             </Link>
           ))}
-          {names.length === 0 && <p className="text-ink-3">The first profiles appear here as names are claimed.</p>}
+          {names.length === 0 && <p className="p-6 text-ink-3">The first profiles appear here as names are claimed.</p>}
         </div>
       </section>
 
-      {/* Steps */}
-      <section className="mx-auto max-w-6xl px-5 py-16">
-        <h2 className="display text-center text-5xl sm:text-6xl">
-          Three steps, <span className="display-i">all onchain</span>
-        </h2>
-        <p className="mt-4 text-center text-ink-2">On {config.chain.name}. No accounts, no forms, no waiting list.</p>
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {[
-            { c: "mint" as Color, t: "Search", d: "Check any name instantly. 3 to 63 characters: a-z, 0-9 and hyphens.", tag: <Tag label="pons" color="mint" /> },
-            { c: "lilac" as Color, t: "Claim", d: `Pay in ${N} at the live price. The name lands in your wallet as an NFT and can be your primary name.`, tag: <span className="font-mono text-sm">{formatUsd(config.pricing.default)} / year</span> },
-            { c: "peach" as Color, t: "Keep or sell", d: `Use it as your name, or list it for sale in ${N}. Buy other names straight from their owners.`, tag: <span className="font-mono text-sm">for sale · 5 {N}</span> },
-          ].map((s, i) => (
-            <div key={s.t} className="rounded-3xl p-6" style={{ background: `var(--${s.c})`, color: `var(--${s.c}-ink)` }}>
-              <p className="font-mono text-xs">0{i + 1}</p>
-              <h3 className="display mt-3 text-4xl">{s.t}</h3>
-              <p className="mt-3 min-h-[3rem] text-sm leading-relaxed">{s.d}</p>
-              <div className="mt-6 inline-block rounded-xl bg-card/70 px-3 py-2">{s.tag}</div>
-            </div>
-          ))}
+      {/* FAQ: two columns */}
+      <section id="faq" className="mx-auto grid max-w-6xl scroll-mt-24 gap-10 px-4 py-12 sm:px-5 lg:grid-cols-[2fr_3fr]">
+        <div>
+          <h2 className="display text-5xl sm:text-6xl">
+            Questions, <span className="display-i">answered</span>
+          </h2>
+          <p className="mt-4 max-w-sm text-ink-2">Everything about prices, selling, fees and keeping your name.</p>
         </div>
-      </section>
-
-      {/* Big sentence */}
-      <section className="mx-auto max-w-4xl px-5 py-20 text-center">
-        <p className="display text-4xl sm:text-6xl">
-          The naming layer for {config.chain.name}, with <CountUp to={names.length} /> {names.length === 1 ? "name" : "names"},{" "}
-          <CountUp to={forSale} /> for sale and <CountUp to={owners} /> {owners === 1 ? "owner" : "owners"}.
-        </p>
-      </section>
-
-      {/* Find yours */}
-      <section className="mx-auto max-w-xl px-5 pb-20 text-center">
-        <h2 className="display text-6xl sm:text-7xl">
-          Find <span className="display-i">yours</span>
-        </h2>
-        <div className="mt-8 text-left">
-          <NameSearch large placeholder={`Register your .${S}`} />
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section id="faq" className="mx-auto max-w-3xl scroll-mt-28 px-5 pt-8">
-        <div className="card overflow-hidden p-0">
-          <h2 className="px-6 pb-2 pt-6 text-xl font-semibold">Frequently asked questions</h2>
+        <div className="space-y-3">
           {FAQ.map((f, i) => (
-            <div key={f.q} className="border-t border-line first-of-type:border-t-0">
-              <button onClick={() => setOpen(open === i ? -1 : i)} className="flex w-full items-center justify-between gap-4 px-6 py-4 text-left font-medium" aria-expanded={open === i}>
+            <div key={f.q} className={`rounded-2xl border transition ${open === i ? "border-line-2 bg-card shadow-[var(--shadow-sm)]" : "border-line"}`}>
+              <button onClick={() => setOpen(open === i ? -1 : i)} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-medium" aria-expanded={open === i}>
                 {f.q}
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`shrink-0 text-ink-3 transition ${open === i ? "rotate-180" : ""}`}>
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
+                <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full transition ${open === i ? "rotate-45 bg-[var(--lime)] text-[#110e08]" : "bg-bg-sunk text-ink-2"}`}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 5v14M5 12h14" /></svg>
+                </span>
               </button>
               <div className={`grid transition-all duration-300 ${open === i ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
                 <div className="overflow-hidden">
-                  <p className="px-6 pb-5 text-[15px] leading-relaxed text-ink-2">{f.a}</p>
+                  <p className="px-5 pb-5 text-[15px] leading-relaxed text-ink-2">{f.a}</p>
                 </div>
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Closing call to action on a lime banner */}
+      <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-5">
+        <div className="grid grid-cols-1 items-center gap-8 rounded-[2rem] bg-[var(--lime)] p-6 text-[#110e08] sm:p-12 md:grid-cols-2 [&>*]:min-w-0">
+          <div>
+            <h2 className="display text-5xl sm:text-6xl">
+              Find yours <span className="italic">first.</span>
+            </h2>
+            <p className="mt-3 max-w-sm text-[#110e08]/75">Good names go fast. Check yours now, from {formatUsd(config.pricing.default)} a year.</p>
+          </div>
+          <NameSearch large placeholder={`Register your .${S}`} />
         </div>
       </section>
     </div>

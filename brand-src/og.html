@@ -4,6 +4,8 @@
 <head>
 <meta charset="utf-8" />
 <style>
+  @font-face { font-family: GeistW; font-weight: 600; src: url(../node_modules/geist/dist/fonts/geist-sans/Geist-SemiBold.woff2); }
+  @font-face { font-family: GeistMonoW; font-weight: 600; src: url(../node_modules/geist/dist/fonts/geist-mono/GeistMono-SemiBold.woff2); }
   @font-face { font-family: IS; src: url(../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2); }
   @font-face { font-family: IS; font-style: italic; src: url(../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2); }
   @font-face { font-family: Geist; font-weight: 500; src: url(../node_modules/geist/dist/fonts/geist-sans/Geist-Medium.woff2); }
@@ -18,8 +20,8 @@
   .dots { position: absolute; inset: 0; background-image: radial-gradient(#ccff0014 1.4px, transparent 1.4px); background-size: 24px 24px; }
   .brand { position: absolute; top: 70px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 18px; }
   .brand svg { width: 76px; height: 76px; }
-  .word { font: 400 76px/1 IS; letter-spacing: -0.02em; }
-  .word i { color: #ccff00; }
+  .word { font: 600 72px/1 GeistW, sans-serif; letter-spacing: -0.045em; display: inline-flex; align-items: center; }
+  .word b { font: 600 .42em/1 GeistMonoW, monospace; letter-spacing: 0; background: #ccff00; color: #110e08; border-radius: .28em; padding: .22em .34em; margin-left: .22em; }
   h1 { position: absolute; top: 190px; left: 0; right: 0; font: 400 108px/1 IS; letter-spacing: -0.02em; }
   h1 i { color: #ccff00; }
   .pill { position: absolute; left: 270px; width: 660px; top: 350px; height: 96px; border-radius: 999px; background: #fff; color: #110e08; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; font: 600 44px GeistMono; box-shadow: 0 30px 60px -20px #000; }
@@ -36,7 +38,7 @@
   <div class="tag" style="right: 60px; top: 150px; background: #231f3d; color: #b7aaf6; transform: rotate(3deg)">legend<span>.pons</span></div>
   <div class="tag" style="left: 60px; top: 470px; background: #351a28; color: #f3a3c6; transform: rotate(2deg)">nova<span>.pons</span></div>
   <div class="tag" style="right: 70px; top: 500px; background: #2f2a12; color: #e8d47a; transform: rotate(-2deg)">alpha<span>.pons</span></div>
-  <div class="brand"><!--MARK--><span class="word">Pons<i>ID</i></span></div>
+  <div class="brand"><!--MARK--><span class="word">pons<b>ID</b></span></div>
   <h1>Your name on <i>Robinhood Chain</i>.</h1>
   <div class="pill"><div>yourname<span>.pons</span></div>
     <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#110e08" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.6-3.6" /></svg>

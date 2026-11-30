@@ -60,61 +60,55 @@ export function Header() {
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5">
-        <div className="mx-auto flex max-w-6xl items-start justify-between gap-3">
-          <div className="island pointer-events-auto flex items-center gap-1 p-1.5 pr-1.5">
-            <Link href="/" className="rounded-lg px-1.5 py-1" aria-label="PonsID home">
-              <Logo />
-            </Link>
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-bg/80 backdrop-blur-xl">
+        <div className="mx-auto grid h-16 max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-3 px-4 sm:px-5">
+          <Link href="/" className="rounded-lg py-1" aria-label="PonsID home">
+            <Logo />
+          </Link>
+
+          <nav className="hidden items-center justify-center gap-6 sm:flex">
+            {[...NAV, { href: "/dashboard", label: "My names" }].map((n) => (
+              <Link
+                key={n.href}
+                href={n.href}
+                className={`relative py-5 text-sm font-medium transition ${
+                  path === n.href ? "text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-t after:bg-[var(--lime)]" : "text-ink-2 hover:text-ink"
+                }`}
+              >
+                {n.label}
+              </Link>
+            ))}
+          </nav>
+          <span className="sm:hidden" />
+
+          <div className="flex items-center gap-1.5">
             <button
               onClick={() => setPalette(true)}
-              className="ml-2 hidden w-72 items-center gap-2 rounded-xl border border-line bg-bg-sunk/60 px-3 py-2 text-sm text-ink-3 hover:text-ink md:flex"
+              aria-label="Search"
+              className="flex items-center gap-2 rounded-full border border-line bg-card px-2.5 py-1.5 text-sm text-ink-3 hover:text-ink"
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-              <span className="flex-1 text-left">Search name, address…</span>
-              <kbd className="key">Ctrl K</kbd>
+              <span className="hidden lg:inline"><kbd className="key !h-5">Ctrl K</kbd></span>
             </button>
-          </div>
-
-          <div className="island pointer-events-auto flex items-center gap-1 p-1.5">
-            <nav className="mr-1 hidden items-center sm:flex">
-              {NAV.map((n) => (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-                    path === n.href ? "bg-bg-sunk text-ink" : "text-ink-2 hover:text-ink"
-                  }`}
-                >
-                  {n.label}
-                </Link>
-              ))}
-            </nav>
             {config.x.handle && <a
               href={config.x.url}
               target="_blank"
               rel="noreferrer"
               aria-label="PonsID on X"
-              className="hidden rounded-lg p-2 text-ink-2 hover:bg-bg-sunk hover:text-ink sm:block"
+              className="hidden rounded-full p-2 text-ink-2 hover:bg-bg-sunk hover:text-ink sm:block"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z"/></svg>
             </a>}
             <ThemeToggle />
-            <button onClick={() => setPalette(true)} aria-label="Search" className="rounded-lg p-2 text-ink-2 md:hidden">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-            </button>
             {wallet ? (
               <div className="relative">
-                <button onClick={() => setMenu((m) => !m)} className="btn btn-ghost !py-1.5 !pl-1.5">
+                <button onClick={() => setMenu((m) => !m)} className="btn btn-ghost !rounded-full !py-1.5 !pl-1.5">
                   <Avatar label={primary ?? wallet} size={24} />
                   <span className="max-w-[9rem] truncate">{primary ? fullName(primary) : shortAddr(wallet)}</span>
                 </button>
                 {menu && (
                   <div className="card absolute right-0 mt-2 w-48 p-1.5 text-sm">
                     <Link href="/dashboard" className="block rounded-lg px-3 py-2 hover:bg-bg-sunk">My names</Link>
-                    {NAV.map((n) => (
-                      <Link key={n.href} href={n.href} className="block rounded-lg px-3 py-2 hover:bg-bg-sunk sm:hidden">{n.label}</Link>
-                    ))}
                     <button onClick={disconnect} className="block w-full rounded-lg px-3 py-2 text-left text-bad hover:bg-bg-sunk">
                       Disconnect
                     </button>
@@ -122,18 +116,22 @@ export function Header() {
                 )}
               </div>
             ) : (
-              <button
-                onClick={() => connect()}
-                className="btn btn-dark !py-2 !px-4"
-              >
-                Connect
+              <button onClick={() => connect()} className="btn btn-brand whitespace-nowrap !rounded-full !px-4 !py-2">
+                <span className="sm:hidden">Connect</span>
+                <span className="hidden sm:inline">Connect wallet</span>
               </button>
             )}
           </div>
         </div>
-        <nav className="pointer-events-auto mx-auto mt-2 flex max-w-6xl gap-1 sm:hidden">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className={`island px-3 py-1.5 text-sm ${path === n.href ? "text-brand-ink" : "text-ink-2"}`}>
+        <nav className="flex gap-5 overflow-x-auto border-t border-line px-4 sm:hidden">
+          {[...NAV, { href: "/dashboard", label: "My names" }].map((n) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              className={`relative shrink-0 py-2.5 text-sm ${
+                path === n.href ? "font-medium text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-t after:bg-[var(--lime)]" : "text-ink-2"
+              }`}
+            >
               {n.label}
             </Link>
           ))}

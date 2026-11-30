@@ -1,3 +1,4 @@
 .frames/
 .x-header.render.html
 .og.render.html
+.*.render.html

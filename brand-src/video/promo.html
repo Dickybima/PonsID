@@ -5,6 +5,8 @@
 <head>
 <meta charset="utf-8" />
 <style>
+  @font-face { font-family: GeistW; font-weight: 600; src: url(../../node_modules/geist/dist/fonts/geist-sans/Geist-SemiBold.woff2); }
+  @font-face { font-family: GeistMonoW; font-weight: 600; src: url(../../node_modules/geist/dist/fonts/geist-mono/GeistMono-SemiBold.woff2); }
   @font-face { font-family: IS; src: url(../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2); }
   @font-face { font-family: IS; font-style: italic; src: url(../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2); }
   @font-face { font-family: Geist; font-weight: 400; src: url(../../node_modules/geist/dist/fonts/geist-sans/Geist-Regular.woff2); }
@@ -36,9 +38,8 @@
   .chip { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 6px 14px; font: 500 20px Geist; }
   .btn { display: flex; align-items: center; justify-content: center; gap: 12px; border-radius: 18px; font: 600 30px Geist; height: 84px; }
   .logo { display: flex; align-items: center; gap: 14px; }
-  .logo .word { font: 400 44px/1 IS; letter-spacing: -0.02em; }
-  .logo .word i { font-style: italic; color: var(--cyan-hi); }
-  .light .logo .word i { color: #00a805; }
+  .logo .word { font: 600 44px/1 GeistW, sans-serif; letter-spacing: -0.045em; display: inline-flex; align-items: center; }
+  .logo .word b { font: 600 .42em/1 GeistMonoW, monospace; letter-spacing: 0; background: #ccff00; color: #110e08; border-radius: .28em; padding: .22em .34em; margin-left: .22em; }
   .step-left { position: absolute; left: 120px; top: 0; bottom: 0; width: 760px; }
   .stepchip { display: flex; align-items: center; gap: 16px; font: 500 26px GM; letter-spacing: .08em; }
   .stepchip b { display: inline-grid; place-items: center; width: 64px; height: 44px; border-radius: 10px; color: #fff; font: 600 26px GM; }
@@ -78,7 +79,7 @@
   <section class="scene light" id="s3" style="background: var(--paper)">
     <div class="dots"></div>
     <div id="s3tags"></div>
-    <div class="abs logo" style="left: 0; right: 0; top: 80px; justify-content: center"><span class="mk" style="width:64px;height:64px"></span><span class="word">Pons<i>ID</i></span></div>
+    <div class="abs logo" style="left: 0; right: 0; top: 80px; justify-content: center"><span class="mk" style="width:64px;height:64px"></span><span class="word">pons<b>ID</b></span></div>
     <h1 class="abs center serif" id="s3h" style="top: 330px; font-size: 200px; color: var(--ink)"><i style="color:#00a805">Claim</i> your name</h1>
     <p class="abs center" id="s3sub" style="top: 580px; font: 400 40px Geist; color: var(--ink2)">A <span class="mono" style="color:var(--ink)">.pons</span> name you own on Robinhood Chain.</p>
     <div class="abs" id="s3search" style="left: 560px; width: 800px; top: 690px">
@@ -92,7 +93,7 @@
   <!-- S4a: Search -->
   <section class="scene light" id="s4a" style="background: #e3f3f9">
     <div class="dots"></div>
-    <div class="abs logo" style="left:120px;top:80px"><span class="mk" style="width:56px;height:56px"></span><span class="word" style="font-size:40px">Pons<i>ID</i></span></div>
+    <div class="abs logo" style="left:120px;top:80px"><span class="mk" style="width:56px;height:56px"></span><span class="word" style="font-size:40px">pons<b>ID</b></span></div>
     <div class="step-left" style="color: var(--teal)">
       <div class="stepchip abs" style="top: 300px"><b style="background: var(--teal)">01</b>STEP 1 OF 3</div>
       <h2 class="abs serif" style="top: 370px; font-size: 220px; color: var(--teal-ink)">Search</h2>
@@ -116,7 +117,7 @@
   <!-- S4b: Claim -->
   <section class="scene light" id="s4b" style="background: #ecebfb">
     <div class="dots"></div>
-    <div class="abs logo" style="left:120px;top:80px"><span class="mk" style="width:56px;height:56px"></span><span class="word" style="font-size:40px">Pons<i>ID</i></span></div>
+    <div class="abs logo" style="left:120px;top:80px"><span class="mk" style="width:56px;height:56px"></span><span class="word" style="font-size:40px">pons<b>ID</b></span></div>
     <div class="step-left" style="color: var(--lilac-ink)">
       <div class="stepchip abs" style="top: 300px"><b style="background: var(--lilac-ink)">02</b>STEP 2 OF 3</div>
       <h2 class="abs serif" style="top: 370px; font-size: 220px; color: #3d2f86">Claim</h2>
@@ -147,7 +148,7 @@
   <!-- S4c: Sell -->
   <section class="scene light" id="s4c" style="background: #fbeadf">
     <div class="dots"></div>
-    <div class="abs logo" style="left:120px;top:80px"><span class="mk" style="width:56px;height:56px"></span><span class="word" style="font-size:40px">Pons<i>ID</i></span></div>
+    <div class="abs logo" style="left:120px;top:80px"><span class="mk" style="width:56px;height:56px"></span><span class="word" style="font-size:40px">pons<b>ID</b></span></div>
     <div class="step-left" style="color: var(--peach-ink)">
       <div class="stepchip abs" style="top: 300px"><b style="background: var(--peach-ink)">03</b>STEP 3 OF 3</div>
       <h2 class="abs serif" style="top: 370px; font-size: 220px; color: #7a3a12">Sell</h2>
@@ -170,7 +171,7 @@
   <!-- S5: fees -->
   <section class="scene" id="s5" style="background: radial-gradient(ellipse 1100px 700px at 85% 80%, #2a2516, #0a0804 70%); --dotc:#ccff000d">
     <div class="dots"></div>
-    <div class="abs logo" style="left:120px;top:80px"><span class="mk" style="width:56px;height:56px"></span><span class="word" style="font-size:40px;color:#fff">Pons<i>ID</i></span></div>
+    <div class="abs logo" style="left:120px;top:80px"><span class="mk" style="width:56px;height:56px"></span><span class="word" style="font-size:40px;color:#fff">pons<b>ID</b></span></div>
     <h2 class="abs serif" id="s5h" style="left:120px; top: 170px; font-size: 116px; color:#fff; line-height:1.05">Half of every fee<br /><i style="color: var(--cyan-hi)">buys back and burns $PID.</i></h2>
     <div id="s5flow">
       <div class="flowbox" id="f1" style="left:120px;top:660px"><div class="k">NAME FEE</div><div class="v">0.0151 ETH</div><div class="s">paid at registration</div></div>
@@ -189,7 +190,7 @@
   <!-- S6: profile -->
   <section class="scene light" id="s6" style="background: var(--paper)">
     <div class="dots"></div>
-    <div class="abs logo" style="left:120px;top:80px"><span class="mk" style="width:56px;height:56px"></span><span class="word" style="font-size:40px">Pons<i>ID</i></span></div>
+    <div class="abs logo" style="left:120px;top:80px"><span class="mk" style="width:56px;height:56px"></span><span class="word" style="font-size:40px">pons<b>ID</b></span></div>
     <div class="abs" style="left:120px;top:250px;width:760px">
       <div class="mono" style="font-size:24px;letter-spacing:.12em;color:var(--teal)">EVERY NAME GETS ONE</div>
       <h2 class="serif" style="font-size:132px;margin-top:20px;color:var(--ink);line-height:1.02">A profile that <i style="color:#00a805">follows</i> your name</h2>
@@ -211,7 +212,7 @@
   <section class="scene" id="s7" style="background: radial-gradient(ellipse 1300px 800px at 50% 0%, #2a2516, #110e08 60%, #0a0804); --dotc:#ccff0014">
     <div class="dots"></div>
     <div id="s7tags"></div>
-    <div class="abs logo" style="left: 0; right: 0; top: 90px; justify-content: center"><span class="mk" style="width:64px;height:64px"></span><span class="word" style="color:#fff">Pons<i>ID</i></span></div>
+    <div class="abs logo" style="left: 0; right: 0; top: 90px; justify-content: center"><span class="mk" style="width:64px;height:64px"></span><span class="word" style="color:#fff">pons<b>ID</b></span></div>
     <h1 class="abs center serif" id="s7h" style="top: 250px; font-size: 230px; color:#fff">Find <i style="color: var(--cyan-hi)">yours</i></h1>
     <div class="abs" id="s7search" style="left: 510px; width: 900px; top: 560px; height: 110px; background:#fff; border-radius: 30px; display:flex; align-items:center; padding: 0 16px 0 36px; gap: 22px; box-shadow: 0 40px 80px -20px #000">
       <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#87867a" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>

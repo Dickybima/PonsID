@@ -52,7 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen font-sans">
         <StoreProvider>
           <Header />
-          <main className="pt-28 sm:pt-24">{children}</main>
+          <main className="pt-[6.75rem] sm:pt-16">{children}</main>
           {isPreview && (
             <div className="fixed bottom-3 left-3 z-30 rounded-full border border-line bg-card px-3 py-1 text-xs text-ink-3 shadow-[var(--shadow-sm)]">
               Preview mode · nothing is sent on-chain
