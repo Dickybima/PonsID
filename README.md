@@ -43,7 +43,7 @@ Other build-time settings (all optional): `NEXT_PUBLIC_SITE_URL` (canonical URL,
 
 ### Deploying on Vercel
 
-Vercel detects Next.js automatically: no `vercel.json` is needed. The site goes live in preview mode right away and
+`vercel.json` pins the framework to Next.js, so the project builds correctly whatever preset it was created with. The site goes live in preview mode right away and
 switches to on-chain once the contract addresses are in `lib/deployment.json`.
 
 ### Before going on-chain
