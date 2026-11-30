@@ -7,7 +7,7 @@ const path = require("path");
 (async () => {
   const dir = __dirname;
   const mark = fs.readFileSync(path.join(dir, "..", "public", "icon.svg"), "utf8");
-  const html = fs.readFileSync(path.join(dir, "x-header.html"), "utf8").replace("<!--MARK-->", mark);
+  const html = fs.readFileSync(path.join(dir, "x-header.html"), "utf8").replaceAll("<!--MARK-->", mark);
   const tmp = path.join(dir, ".x-header.render.html");
   fs.writeFileSync(tmp, html);
   const b = await chromium.launch();
@@ -21,7 +21,7 @@ const path = require("path");
     await p.close();
   }
   // Link preview card (Open Graph / X card), 1200x630.
-  const og = fs.readFileSync(path.join(dir, "og.html"), "utf8").replace("<!--MARK-->", mark);
+  const og = fs.readFileSync(path.join(dir, "og.html"), "utf8").replaceAll("<!--MARK-->", mark);
   const ogTmp = path.join(dir, ".og.render.html");
   fs.writeFileSync(ogTmp, og);
   const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
