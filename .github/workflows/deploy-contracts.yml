@@ -18,14 +18,14 @@ on:
         description: "Keeper address for price updates (optional; the deployer can always update)"
         required: false
       pons_launcher:
-        description: "Pons launcher address on Robinhood Chain"
-        required: true
+        description: "Pons launcher address on Robinhood Chain (optional: leave the three Pons fields empty for core mode, all fees to team)"
+        required: false
       pons_hook:
-        description: "Contract where Pons creator fees accrue"
-        required: true
+        description: "Contract where Pons creator fees accrue (optional: leave the three Pons fields empty for core mode, all fees to team)"
+        required: false
       pool_manager:
-        description: "Uniswap v4 PoolManager on Robinhood Chain"
-        required: true
+        description: "Uniswap v4 PoolManager on Robinhood Chain (optional: leave the three Pons fields empty for core mode, all fees to team)"
+        required: false
 
 permissions:
   contents: write
@@ -60,6 +60,7 @@ jobs:
         run: npm test
 
       - name: Fork test against live Pons contracts
+        if: ${{ inputs.pons_launcher != '' }}
         env:
           PONS_LAUNCHER: ${{ inputs.pons_launcher }}
           PONS_HOOK: ${{ inputs.pons_hook }}

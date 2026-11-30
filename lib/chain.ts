@@ -23,13 +23,13 @@ export const robinhood = defineChain({
   nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
   rpcUrls: { default: { http: config.chain.rpc } },
   blockExplorers: { default: { name: "Robinhood Chain Explorer", url: config.chain.explorer } },
-  contracts: { multicall3: { address: "0xcA11bde05977b3631167028862bE2a173976CA11" } },
 });
 
+// Reads are grouped with JSON-RPC batching rather than Multicall3, so the site doesn't depend on a
+// Multicall3 contract being deployed on the chain.
 export const publicClient = createPublicClient({
   chain: robinhood,
-  transport: fallback(config.chain.rpc.map((u) => http(u))),
-  batch: { multicall: true },
+  transport: fallback(config.chain.rpc.map((u) => http(u, { batch: { batchSize: 50, wait: 16 } }))),
 });
 
 export const abi = {
@@ -108,9 +108,11 @@ export async function loadNames(): Promise<NameRecord[]> {
     scanLogs((fromBlock, toBlock) =>
       publicClient.getContractEvents({ address: k.registrar, abi: abi.registrar, eventName: "NameRegistered", fromBlock, toBlock }),
     ),
-    scanLogs((fromBlock, toBlock) =>
-      publicClient.getContractEvents({ address: k.launchpad, abi: abi.launchpad, eventName: "Launched", fromBlock, toBlock }),
-    ),
+    k.launchpad
+      ? scanLogs((fromBlock, toBlock) =>
+          publicClient.getContractEvents({ address: k.launchpad!, abi: abi.launchpad, eventName: "Launched", fromBlock, toBlock }),
+        )
+      : Promise.resolve([]),
   ]);
 
   // Latest registration per label (a lapsed name can be registered again).
@@ -241,9 +243,10 @@ export async function buyName(account: Address, id: string) {
 
 export async function burnStats() {
   const k = c();
+  if (!k.burner) return null;
   const [burned, spent] = await Promise.all([
-    publicClient.readContract({ address: k.burner, abi: abi.burner, functionName: "totalBurned" }),
-    publicClient.readContract({ address: k.burner, abi: abi.burner, functionName: "totalSpent" }),
+    publicClient.readContract({ address: k.burner!, abi: abi.burner, functionName: "totalBurned" }),
+    publicClient.readContract({ address: k.burner!, abi: abi.burner, functionName: "totalSpent" }),
   ]);
   return { burned: Number(burned) / 1e18, spent: Number(spent) / 1e18 };
 }
@@ -373,9 +376,15 @@ export async function setBio(account: Address, id: string, bio: string) {
 
 export type LaunchOptions = { image: string; description: string; x: string; website: string; firstBuyEth: bigint };
 
+function launchpad() {
+  const a = c().launchpad;
+  if (!a) throw new Error("Launching on Pons isn't available yet.");
+  return a;
+}
+
 export async function launch(account: Address, label: string, o: LaunchOptions) {
   return send(account, {
-    address: c().launchpad,
+    address: launchpad(),
     abi: abi.launchpad,
     functionName: "launch",
     args: [label, { tokenName: label, image: o.image, description: o.description, website: o.website, x: o.x, minTokensOut: 0n }],
@@ -384,11 +393,11 @@ export async function launch(account: Address, label: string, o: LaunchOptions) 
 }
 
 export async function claimFees(account: Address, id: string) {
-  return send(account, { address: c().launchpad, abi: abi.launchpad, functionName: "claimFees", args: [BigInt(id)] });
+  return send(account, { address: launchpad(), abi: abi.launchpad, functionName: "claimFees", args: [BigInt(id)] });
 }
 
 export async function vaultOf(id: string) {
-  return publicClient.readContract({ address: c().launchpad, abi: abi.launchpad, functionName: "vaultOf", args: [BigInt(id)] });
+  return publicClient.readContract({ address: launchpad(), abi: abi.launchpad, functionName: "vaultOf", args: [BigInt(id)] });
 }
 
 export async function withdrawVaultEth(account: Address, id: string) {

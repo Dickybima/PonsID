@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "tsc --noEmit",
-    "deploy-page": "cd contracts && npx hardhat compile && node scripts/export-artifacts.js && cd .. && esbuild deploy/src/main.ts --bundle --minify --format=iife --target=es2020 --outfile=deploy/app.js"
+    "deploy-page": "cd contracts && npx hardhat compile && node scripts/export-artifacts.js && cd .. && esbuild deploy/src/main.ts --bundle --minify --format=iife --target=es2020 --outfile=public/deploy/app.js && npm run sync-deploy-page",
+    "sync-deploy-page": "node -e \"const f=require('fs');f.copyFileSync('deploy/index.html','public/deploy/index.html');f.copyFileSync('lib/deployment.json','public/deploy/deployment.json')\"",
+    "prebuild": "npm run sync-deploy-page"
   },
   "dependencies": {
     "@fontsource/instrument-serif": "^5.3.0",

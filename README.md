@@ -24,6 +24,22 @@ npm install
 npm run dev
 ```
 
+## Going live on Robinhood Chain mainnet
+
+1. Open **`/deploy`** on the site (for example `https://ponsid-gamma.vercel.app/deploy`) in a browser with MetaMask or
+   Rabby, holding about 0.01–0.05 ETH on Robinhood Chain. That wallet becomes the admin.
+2. Enter the team address (receives the fees), check the ETH price, press **Deploy** and approve 7 transactions:
+   registrar, resolver, price source, fee splitter (100% to the team), controller, market, and wiring.
+3. Copy the JSON it shows into `lib/deployment.json` and push. The site switches from preview to on-chain.
+4. Keep the ETH price fresh: a posted price is valid for 30 days, after that registrations revert. Update it from
+   `/deploy` (admin wallet). The same page sends collected fees to the team wallet.
+
+Buyback & burn and launching on Pons are not deployed in this mode; see
+[contracts/README.md](contracts/README.md#pons-integration-verify-before-deploying).
+
+The same deployment can be done from the command line (`contracts/`, `npm run deploy` with `DEPLOYER_KEY` and `TEAM`) or
+from the "Deploy contracts" GitHub workflow.
+
 ### Preview vs on-chain
 
 With no contract addresses the site runs as a **preview** on sample data, and nothing is sent on-chain.

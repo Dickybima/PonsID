@@ -31,13 +31,6 @@ type Artifacts = Record<string, Artifact>;
 const CHAIN_ID = 4663;
 const RPC = "https://rpc.mainnet.chain.robinhood.com";
 const EXPLORER = "https://robinhoodchain.blockscout.com";
-// Robinhood Chain addresses of the Pons launcher, the hook that holds creator fees, and the
-// Uniswap v4 PoolManager used for buybacks. Fill these in (and check PonsLaunchLib.sol matches
-// the Pons launcher) before deploying: the page refuses to deploy while they are zero.
-const ZERO = "0x0000000000000000000000000000000000000000" as Address;
-const PONS_LAUNCHER = ZERO as Address;
-const PONS_HOOK = ZERO as Address;
-const POOL_MANAGER = ZERO as Address;
 const PRICE_MAX_AGE = 30n * 24n * 3600n; // a posted price stays valid 30 days
 const PRICE_MAX_MOVE_BPS = 2000n; // keepers may move it 20% per update (the owner may override)
 
@@ -131,6 +124,7 @@ async function connect() {
       show("step-live");
       show("step-price");
       checkMarket();
+      showFees();
     } else {
       show("step-config");
       renderProgress();
@@ -183,10 +177,9 @@ const STEPS = [
   ["registrar", "Registrar (NFT nama .pons)"],
   ["resolver", "Resolver (alamat, bio, nama utama)"],
   ["priceSource", "Sumber harga ETH/USD"],
-  ["burner", "Buyback & burn"],
-  ["splitter", "Pembagi biaya 50/50"],
+  ["splitter", "Penerima biaya (100% ke tim)"],
   ["controller", "Controller (pendaftaran & harga)"],
-  ["launchpad", "Launchpad Pons"],
+  ["market", "Marketplace jual-beli nama"],
   ["wire", "Izinkan controller mendaftarkan nama"],
 ] as const;
 
@@ -226,6 +219,10 @@ async function deploy() {
   try {
     await ensureChain();
     const s = saved();
+    if (!s.team) {
+      s.team = getAddress(team);
+      save(s);
+    }
     const owner = account!;
     const step = async (k: string, fn: () => Promise<{ address?: string; block?: bigint } | void>) => {
       if (s[k] && (k === "wire" || (await exists(s[k])))) return;
@@ -242,12 +239,11 @@ async function deploy() {
     await step("priceSource", () =>
       deployOne("ManualPriceSource", [owner, parseEther(priceUsd.toFixed(6)), PRICE_MAX_AGE, PRICE_MAX_MOVE_BPS]),
     );
-    if (PONS_LAUNCHER === ZERO || PONS_HOOK === ZERO || POOL_MANAGER === ZERO)
-      throw new Error("Alamat Pons launcher, hook dan Uniswap v4 PoolManager belum diisi di deploy/src/main.ts.");
-    await step("burner", () => deployOne("BuybackBurner", [owner, POOL_MANAGER]));
-    await step("splitter", () => deployOne("FeeSplitter", [s.burner, getAddress(team), 5000n]));
+    // Buyback & burn and the Pons launchpad come later (see contracts/README.md). Until then the
+    // splitter sends every fee to the team: burn share 0.
+    await step("splitter", () => deployOne("FeeSplitter", [getAddress(team), getAddress(team), 0n]));
     await step("controller", () => deployOne("PonsController", [owner, s.registrar, s.resolver, s.priceSource, s.splitter]));
-    await step("launchpad", () => deployOne("PonsLaunchpad", [owner, s.registrar, PONS_LAUNCHER, PONS_HOOK]));
+    await step("market", () => deployOne("NameMarket", [owner, s.registrar, s.splitter, 250n]));
     await step("wire", async () => {
       const hash = await sendTx({
         to: s.registrar as Address,
@@ -275,11 +271,9 @@ function result() {
     controller: s.controller,
     priceSource: s.priceSource,
     splitter: s.splitter,
-    burner: s.burner,
-    launchpad: s.launchpad,
-    ponsLauncher: PONS_LAUNCHER,
-    ponsHook: PONS_HOOK,
-    poolManager: POOL_MANAGER,
+    market: s.market,
+    owner: account,
+    team: s.team,
   };
 }
 
@@ -287,6 +281,7 @@ function showResult() {
   show("step-config", false);
   show("step-done");
   show("step-price");
+  showFees();
   const json = JSON.stringify(result(), null, 2);
   $<HTMLTextAreaElement>("result").value = json;
   $("registrar-link").setAttribute("href", `${EXPLORER}/address/${saved().registrar}`);
@@ -326,6 +321,38 @@ async function updatePrice() {
   }
 }
 
+// ------------------------------------------------------------------ fees
+
+const FEE_ABI = [{ type: "function", name: "distribute", inputs: [], outputs: [], stateMutability: "nonpayable" }] as const;
+const splitterAddr = () => (saved().splitter ?? live?.splitter) as Address | undefined;
+
+async function showFees() {
+  const a = splitterAddr();
+  if (!a) return;
+  show("step-fees");
+  const bal = await pub().getBalance({ address: a });
+  $("fees-balance").textContent = `${Number(formatEther(bal)).toFixed(6)} ETH`;
+  $<HTMLButtonElement>("fees-btn").disabled = bal === 0n;
+}
+
+async function distributeFees() {
+  setError(null);
+  const a = splitterAddr();
+  if (!a) return;
+  const btn = $<HTMLButtonElement>("fees-btn");
+  btn.disabled = true;
+  try {
+    await ensureChain();
+    const hash = await sendTx({ to: a, data: encodeFunctionData({ abi: FEE_ABI, functionName: "distribute" }) });
+    await pub().waitForTransactionReceipt({ hash });
+    $("fees-note").textContent = "Terkirim ke wallet tim.";
+  } catch (e) {
+    setError(errText(e));
+  } finally {
+    await showFees();
+  }
+}
+
 // ------------------------------------------------------------------ boot
 
 // ------------------------------------------------------------ marketplace
@@ -349,7 +376,7 @@ async function checkMarket() {
     return;
   }
   status.textContent =
-    "Belum terpasang. Pemilik nama bisa menjual namanya dengan harga dalam ETH; 2,5% dari setiap penjualan masuk ke pembagi biaya (50% tim, 50% burn).";
+    "Belum terpasang. Pemilik nama bisa menjual namanya dengan harga dalam ETH; 2,5% dari setiap penjualan masuk ke wallet tim.";
   show("deploy-market");
 }
 
@@ -383,7 +410,7 @@ async function boot() {
   artifacts = await (await fetch("artifacts.json")).json();
   try {
     const params = new URLSearchParams(location.search);
-    const url = params.get("deployment") || "../lib/deployment.json";
+    const url = params.get("deployment") || "deployment.json";
     const r = await fetch(url);
     if (r.ok) live = await r.json();
   } catch {}
@@ -392,6 +419,7 @@ async function boot() {
   $("deploy").addEventListener("click", deploy);
   $("copy").addEventListener("click", copyResult);
   $("price-update-btn").addEventListener("click", updatePrice);
+  $("fees-btn").addEventListener("click", distributeFees);
   $("show-done").addEventListener("click", (e) => {
     e.preventDefault();
     if (account && saved().wire) showResult();

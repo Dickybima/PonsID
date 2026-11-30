@@ -4,32 +4,32 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Deploy PonsID</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22a%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230e3a45%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2304181c%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2217%22%20fill%3D%22url%28%23a%29%22/%3E%3Crect%20x%3D%22.75%22%20y%3D%22.75%22%20width%3D%2262.5%22%20height%3D%2262.5%22%20rx%3D%2216.25%22%20fill%3D%22none%22%20stroke%3D%22%236fcde8%22%20stroke-opacity%3D%22.35%22%20stroke-width%3D%221.5%22/%3E%3Cpath%20transform%3D%22translate%2810.87%2048.5%29%20scale%280.4583%29%22%20d%3D%22M25.90-1Q25.40-1%2025-1.30Q24.60-1.60%2024.60-2.60L23.60-63.60Q23.60-64.30%2023.15-64.30Q22.70-64.30%2022.50-63.70L7.80-8.60Q7.10-5.80%207.75-4.35Q8.40-2.90%2010.80-2.50L12-2.30Q13.20-2.20%2013.20-1.20Q13.20%200%2011.30%200L-2.80%200Q-4.30%200-4.30-1Q-4.30-2.10-2.70-2.30L-1.30-2.50Q1.40-2.90%202.70-4.35Q4-5.80%204.70-8.60L19.80-65.40Q20.30-67.50%2019.80-68.20Q19.30-68.90%2017.10-69.30L15.40-69.60Q13.80-69.90%2013.80-70.90Q13.80-72%2015.60-72L27.60-72Q30.50-72%2030.50-69L31.10-19.30Q31.10-18.60%2031.55-18.55Q32-18.50%2032.30-19.10L56.50-69.50Q57.70-72%2060.30-72L72.40-72Q73.60-72%2073.60-71Q73.60-70%2071.90-69.70L69.50-69.30Q67.30-68.90%2066.50-68.20Q65.70-67.50%2065.20-65.40L53.60-6.60Q53.20-4.50%2053.65-3.80Q54.10-3.10%2056.10-2.70L57.80-2.40Q58.80-2.30%2059.10-1.95Q59.40-1.60%2059.40-1.20Q59.40%200%2057.60%200L39.80%200Q38.40%200%2038.40-1Q38.40-2%2040-2.30L42.40-2.70Q44.60-3.10%2045.45-3.80Q46.30-4.50%2046.70-6.60L58-63.30Q58.20-64%2057.70-64.15Q57.20-64.30%2056.90-63.70L27.70-2.60Q27.30-1.60%2026.85-1.30Q26.40-1%2025.90-1%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2251.85%22%20cy%3D%2244.25%22%20r%3D%224.25%22%20fill%3D%22%2334b7dd%22/%3E%3C/svg%3E" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <style>
     :root {
-      --bg: #f3f7f8; --card: #fff; --ink: #04181c; --ink-2: #3c5359; --ink-3: #7b9096;
-      --line: #dce7ea; --brand: #0a596f; --brand-hover: #0c6981; --brand-soft: #c8e9f4; --brand-ink: #073c4b;
-      --bad: #c42540; --bad-soft: #fbe0e5; --warn-soft: #fbead9; --warn: #b0560f; --on-brand: #fff;
+      --bg: #f5f6f0; --card: #fff; --ink: #110e08; --ink-2: #4b4a3f; --ink-3: #87867a;
+      --line: #e2e4d9; --brand: #ccff00; --brand-hover: #d8ff3d; --brand-soft: #e9ffb0; --brand-ink: #0c4a0e;
+      --bad: #d4351c; --bad-soft: #fbe2dc; --warn-soft: #fbead9; --warn: #b0560f; --on-brand: #110e08; --link: #00a805;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #04181c; --card: #092026; --ink: #e9f5f8; --ink-2: #a6c0c7; --ink-3: #6b8990;
-        --line: #12343c; --brand: #34b7dd; --brand-hover: #6fcde8; --brand-soft: #0d3541; --brand-ink: #6fcde8;
-        --bad: #ff6b83; --bad-soft: #321520; --warn-soft: #2e1f12; --warn: #f2a25a; --on-brand: #04181c;
+        --bg: #110e08; --card: #1a1710; --ink: #f5f5ec; --ink-2: #b7b5a5; --ink-3: #7f7c6c;
+        --line: #2b271c; --brand: #ccff00; --brand-hover: #d8ff3d; --brand-soft: #2a3306; --brand-ink: #ccff00;
+        --bad: #ff6b55; --bad-soft: #35170f; --warn-soft: #2e1f12; --warn: #f2a25a; --on-brand: #110e08; --link: #ccff00;
       }
     }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     main { max-width: 560px; margin: 0 auto; padding: 40px 16px 64px; }
     header { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; font-weight: 600; font-size: 17px; }
-    header b { color: var(--brand); }
+    header b { font: 600 11px/1 ui-monospace, Menlo, monospace; background: var(--ink); color: var(--bg); border-radius: 5px; padding: 3px 5px; margin-left: 2px; }
     h1 { font-size: 26px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.02em; }
     p { margin: 0 0 12px; color: var(--ink-2); }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; margin-top: 16px; }
     .card h2 { font-size: 16px; margin: 0 0 12px; }
     label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
     input, textarea { width: 100%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 12px; padding: 10px 12px; font: inherit; }
-    input:focus, textarea:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
+    input:focus, textarea:focus { outline: 2px solid var(--link); outline-offset: -1px; }
     textarea { font: 12px/1.5 ui-monospace, Menlo, monospace; min-height: 220px; }
     .hint { font-size: 13px; color: var(--ink-3); margin-top: 6px; }
     button { width: 100%; margin-top: 16px; border: 0; border-radius: 12px; padding: 13px 16px; font: 600 15px/1 inherit; font-family: inherit; background: var(--brand); color: var(--on-brand); cursor: pointer; }
@@ -47,7 +47,7 @@
     .warn { background: var(--warn-soft); color: var(--warn); border-radius: 12px; padding: 10px 12px; margin-top: 12px; font-size: 14px; }
     .ok { background: var(--brand-soft); color: var(--brand-ink); border-radius: 12px; padding: 12px; font-size: 14px; }
     .steps { counter-reset: s; padding-left: 0; } .steps li { color: var(--ink-2); display: block; }
-    a { color: var(--brand); }
+    a { color: var(--link); }
     .hidden { display: none !important; }
     details { margin-top: 16px; } summary { cursor: pointer; font-weight: 600; font-size: 14px; }
   </style>
@@ -55,16 +55,16 @@
 <body>
 <main>
   <header>
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e3a45"/><stop offset="1" stop-color="#04181c"/></linearGradient></defs><rect width="64" height="64" rx="17" fill="url(#a)"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="16.25" fill="none" stroke="#6fcde8" stroke-opacity=".35" stroke-width="1.5"/><path transform="translate(10.87 48.5) scale(0.4583)" d="M25.90-1Q25.40-1 25-1.30Q24.60-1.60 24.60-2.60L23.60-63.60Q23.60-64.30 23.15-64.30Q22.70-64.30 22.50-63.70L7.80-8.60Q7.10-5.80 7.75-4.35Q8.40-2.90 10.80-2.50L12-2.30Q13.20-2.20 13.20-1.20Q13.20 0 11.30 0L-2.80 0Q-4.30 0-4.30-1Q-4.30-2.10-2.70-2.30L-1.30-2.50Q1.40-2.90 2.70-4.35Q4-5.80 4.70-8.60L19.80-65.40Q20.30-67.50 19.80-68.20Q19.30-68.90 17.10-69.30L15.40-69.60Q13.80-69.90 13.80-70.90Q13.80-72 15.60-72L27.60-72Q30.50-72 30.50-69L31.10-19.30Q31.10-18.60 31.55-18.55Q32-18.50 32.30-19.10L56.50-69.50Q57.70-72 60.30-72L72.40-72Q73.60-72 73.60-71Q73.60-70 71.90-69.70L69.50-69.30Q67.30-68.90 66.50-68.20Q65.70-67.50 65.20-65.40L53.60-6.60Q53.20-4.50 53.65-3.80Q54.10-3.10 56.10-2.70L57.80-2.40Q58.80-2.30 59.10-1.95Q59.40-1.60 59.40-1.20Q59.40 0 57.60 0L39.80 0Q38.40 0 38.40-1Q38.40-2 40-2.30L42.40-2.70Q44.60-3.10 45.45-3.80Q46.30-4.50 46.70-6.60L58-63.30Q58.20-64 57.70-64.15Q57.20-64.30 56.90-63.70L27.70-2.60Q27.30-1.60 26.85-1.30Q26.40-1 25.90-1" fill="#fff"/><circle cx="51.85" cy="44.25" r="4.25" fill="#34b7dd"/></svg>
-    <span>Pons<b>ID</b> · Deploy</span>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#ccff00"/><path d="M14 48V36a18 18 0 0 1 36 0v12" fill="none" stroke="#110e08" stroke-width="8" stroke-linecap="round"/><circle cx="32" cy="42.5" r="5.5" fill="#110e08"/></svg>
+    <span>pons<b>ID</b> · Deploy</span>
   </header>
 
   <h1>Deploy kontrak PonsID ke Robinhood Chain</h1>
-  <p>Halaman ini memasang semua kontrak PonsID di Robinhood Chain mainnet langsung dari wallet Anda. Anda hanya perlu menyetujui sekitar 8 transaksi. Wallet yang dipakai akan menjadi admin kontrak.</p>
+  <p>Halaman ini memasang semua kontrak PonsID di Robinhood Chain mainnet langsung dari wallet Anda. Anda hanya perlu menyetujui 7 transaksi. Wallet yang dipakai akan menjadi admin kontrak.</p>
 
   <section id="step-connect" class="card">
     <h2>1. Hubungkan wallet</h2>
-    <p>Pakai MetaMask atau Rabby. Di HP, buka link ini dari browser di dalam aplikasi MetaMask. Siapkan minimal ±0,05 ETH di jaringan Robinhood Chain (bridge di <a href="https://bridge.chain.robinhood.com" target="_blank" rel="noreferrer">bridge.chain.robinhood.com</a>).</p>
+    <p>Pakai MetaMask atau Rabby. Di HP, buka link ini dari browser di dalam aplikasi MetaMask. Siapkan minimal ±0,05 ETH di jaringan Robinhood Chain (kirim ETH ke Robinhood Chain lewat bridge resmi, lihat <a href="https://docs.robinhood.com/chain/" target="_blank" rel="noreferrer">docs.robinhood.com/chain</a>).</p>
     <button id="connect" disabled>Hubungkan wallet</button>
   </section>
 
@@ -74,7 +74,7 @@
     <div class="row"><span>Saldo</span><span id="balance"></span></div>
     <div id="low-balance" class="warn hidden">Saldo ETH di Robinhood Chain terlalu kecil. Isi dulu lewat bridge, lalu muat ulang halaman ini.</div>
 
-    <label for="team">Alamat penerima 50% biaya nama (tim)</label>
+    <label for="team">Alamat penerima biaya nama (tim)</label>
     <input id="team" placeholder="0x…" autocomplete="off" spellcheck="false" />
     <div class="hint">Defaultnya wallet ini. Boleh diganti alamat lain. Alamat ini tidak bisa diubah setelah deploy.</div>
 
@@ -111,6 +111,14 @@
     <input id="price-update" inputmode="decimal" placeholder="Harga ETH dalam USD" />
     <button id="price-update-btn" class="ghost">Perbarui harga</button>
     <div id="price-update-note" class="hint"></div>
+  </section>
+
+  <section id="step-fees" class="card hidden">
+    <h2>Biaya terkumpul</h2>
+    <p class="hint">Biaya pendaftaran dan 2,5% dari penjualan di marketplace terkumpul di kontrak pembagi biaya. Klik tombol di bawah untuk mengirim semuanya ke wallet tim. Siapa pun boleh menekannya; dananya selalu masuk ke alamat tim.</p>
+    <div class="row"><span>Saldo terkumpul</span><span id="fees-balance">–</span></div>
+    <button id="fees-btn" class="ghost">Kirim biaya ke wallet tim</button>
+    <div id="fees-note" class="hint"></div>
   </section>
 
   <div id="error" class="error hidden" role="alert"></div>

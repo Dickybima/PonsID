@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deploy PonsID</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #f5f6f0; --card: #fff; --ink: #110e08; --ink-2: #4b4a3f; --ink-3: #87867a;
+      --line: #e2e4d9; --brand: #ccff00; --brand-hover: #d8ff3d; --brand-soft: #e9ffb0; --brand-ink: #0c4a0e;
+      --bad: #d4351c; --bad-soft: #fbe2dc; --warn-soft: #fbead9; --warn: #b0560f; --on-brand: #110e08; --link: #00a805;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #110e08; --card: #1a1710; --ink: #f5f5ec; --ink-2: #b7b5a5; --ink-3: #7f7c6c;
+        --line: #2b271c; --brand: #ccff00; --brand-hover: #d8ff3d; --brand-soft: #2a3306; --brand-ink: #ccff00;
+        --bad: #ff6b55; --bad-soft: #35170f; --warn-soft: #2e1f12; --warn: #f2a25a; --on-brand: #110e08; --link: #ccff00;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 560px; margin: 0 auto; padding: 40px 16px 64px; }
+    header { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; font-weight: 600; font-size: 17px; }
+    header b { font: 600 11px/1 ui-monospace, Menlo, monospace; background: var(--ink); color: var(--bg); border-radius: 5px; padding: 3px 5px; margin-left: 2px; }
+    h1 { font-size: 26px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.02em; }
+    p { margin: 0 0 12px; color: var(--ink-2); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; margin-top: 16px; }
+    .card h2 { font-size: 16px; margin: 0 0 12px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+    input, textarea { width: 100%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 12px; padding: 10px 12px; font: inherit; }
+    input:focus, textarea:focus { outline: 2px solid var(--link); outline-offset: -1px; }
+    textarea { font: 12px/1.5 ui-monospace, Menlo, monospace; min-height: 220px; }
+    .hint { font-size: 13px; color: var(--ink-3); margin-top: 6px; }
+    button { width: 100%; margin-top: 16px; border: 0; border-radius: 12px; padding: 13px 16px; font: 600 15px/1 inherit; font-family: inherit; background: var(--brand); color: var(--on-brand); cursor: pointer; }
+    button:hover { background: var(--brand-hover); }
+    button:disabled { opacity: .55; cursor: wait; }
+    button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+    .row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 4px 0; }
+    .row span:last-child { font-family: ui-monospace, Menlo, monospace; overflow-wrap: anywhere; text-align: right; }
+    ol { list-style: none; padding: 0; margin: 16px 0 0; }
+    ol li { display: flex; align-items: center; gap: 10px; padding: 6px 0; color: var(--ink-3); font-size: 14px; }
+    ol li .mark { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--bg); border: 1px solid var(--line); font-size: 12px; }
+    ol li.done { color: var(--ink); } ol li.done .mark { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+    ol li.active { color: var(--ink); font-weight: 600; } ol li.active .mark { border-color: var(--brand); color: var(--brand); }
+    .error { background: var(--bad-soft); color: var(--bad); border-radius: 12px; padding: 10px 12px; margin-top: 16px; font-size: 14px; }
+    .warn { background: var(--warn-soft); color: var(--warn); border-radius: 12px; padding: 10px 12px; margin-top: 12px; font-size: 14px; }
+    .ok { background: var(--brand-soft); color: var(--brand-ink); border-radius: 12px; padding: 12px; font-size: 14px; }
+    .steps { counter-reset: s; padding-left: 0; } .steps li { color: var(--ink-2); display: block; }
+    a { color: var(--link); }
+    .hidden { display: none !important; }
+    details { margin-top: 16px; } summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#ccff00"/><path d="M14 48V36a18 18 0 0 1 36 0v12" fill="none" stroke="#110e08" stroke-width="8" stroke-linecap="round"/><circle cx="32" cy="42.5" r="5.5" fill="#110e08"/></svg>
+    <span>pons<b>ID</b> · Deploy</span>
+  </header>
+
+  <h1>Deploy kontrak PonsID ke Robinhood Chain</h1>
+  <p>Halaman ini memasang semua kontrak PonsID di Robinhood Chain mainnet langsung dari wallet Anda. Anda hanya perlu menyetujui 7 transaksi. Wallet yang dipakai akan menjadi admin kontrak.</p>
+
+  <section id="step-connect" class="card">
+    <h2>1. Hubungkan wallet</h2>
+    <p>Pakai MetaMask atau Rabby. Di HP, buka link ini dari browser di dalam aplikasi MetaMask. Siapkan minimal ±0,05 ETH di jaringan Robinhood Chain (kirim ETH ke Robinhood Chain lewat bridge resmi, lihat <a href="https://docs.robinhood.com/chain/" target="_blank" rel="noreferrer">docs.robinhood.com/chain</a>).</p>
+    <button id="connect" disabled>Hubungkan wallet</button>
+  </section>
+
+  <section id="step-config" class="card hidden">
+    <h2>2. Cek lalu deploy</h2>
+    <div class="row"><span>Wallet</span><span id="account"></span></div>
+    <div class="row"><span>Saldo</span><span id="balance"></span></div>
+    <div id="low-balance" class="warn hidden">Saldo ETH di Robinhood Chain terlalu kecil. Isi dulu lewat bridge, lalu muat ulang halaman ini.</div>
+
+    <label for="team">Alamat penerima biaya nama (tim)</label>
+    <input id="team" placeholder="0x…" autocomplete="off" spellcheck="false" />
+    <div class="hint">Defaultnya wallet ini. Boleh diganti alamat lain. Alamat ini tidak bisa diubah setelah deploy.</div>
+
+    <label for="price">Harga ETH sekarang (USD)</label>
+    <input id="price" inputmode="decimal" placeholder="3500" />
+    <div id="price-note" class="hint">Mengambil harga…</div>
+
+    <button id="deploy">Deploy</button>
+    <ol id="progress"></ol>
+  </section>
+
+  <section id="step-done" class="card hidden">
+    <h2>3. Selesai 🎉</h2>
+    <div class="ok">Semua kontrak sudah terpasang di Robinhood Chain mainnet. <a id="registrar-link" target="_blank" rel="noreferrer">Lihat di explorer</a>.</div>
+    <p style="margin-top:14px">Langkah terakhir: klik <b>Salin</b>, lalu kirim teks di bawah ke Claude di chat. Website akan disambungkan ke kontrak ini.</p>
+    <textarea id="result" readonly></textarea>
+    <button id="copy">Salin</button>
+  </section>
+
+  <section id="step-live" class="card hidden">
+    <h2>PonsID sudah terpasang ✓</h2>
+    <p>Kontrak utama sudah aktif di Robinhood Chain mainnet dan website sudah tersambung.</p>
+    <h2 style="margin-top:20px">Marketplace jual-beli nama</h2>
+    <p id="market-status">Memeriksa…</p>
+    <button id="deploy-market" class="hidden">Pasang marketplace (1 transaksi)</button>
+    <div id="market-done" class="hidden">
+      <div class="ok">Marketplace terpasang di <span id="market-address" style="font-family:ui-monospace,monospace;overflow-wrap:anywhere"></span>. Kabari Claude di chat: "marketplace sudah terpasang".</div>
+    </div>
+  </section>
+
+  <section id="step-price" class="card hidden">
+    <h2>Perbarui harga ETH</h2>
+    <p class="hint">Harga nama dihitung dalam USD lalu dibayar dengan ETH. Harga ETH yang tercatat berlaku 30 hari. Perbarui di sini sebelum lewat 30 hari, atau kalau harga ETH sudah banyak berubah. Hanya wallet admin yang bisa.</p>
+    <input id="price-update" inputmode="decimal" placeholder="Harga ETH dalam USD" />
+    <button id="price-update-btn" class="ghost">Perbarui harga</button>
+    <div id="price-update-note" class="hint"></div>
+  </section>
+
+  <section id="step-fees" class="card hidden">
+    <h2>Biaya terkumpul</h2>
+    <p class="hint">Biaya pendaftaran dan 2,5% dari penjualan di marketplace terkumpul di kontrak pembagi biaya. Klik tombol di bawah untuk mengirim semuanya ke wallet tim. Siapa pun boleh menekannya; dananya selalu masuk ke alamat tim.</p>
+    <div class="row"><span>Saldo terkumpul</span><span id="fees-balance">–</span></div>
+    <button id="fees-btn" class="ghost">Kirim biaya ke wallet tim</button>
+    <div id="fees-note" class="hint"></div>
+  </section>
+
+  <div id="error" class="error hidden" role="alert"></div>
+  <p class="hint" style="margin-top:24px">Sudah pernah deploy dari wallet ini? Hubungkan wallet yang sama, lalu <a href="#" id="show-done">tampilkan hasilnya</a>.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

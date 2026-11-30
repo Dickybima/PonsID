@@ -6,7 +6,7 @@ import { NameSearch } from "@/components/NameSearch";
 import { Avatar } from "@/components/Avatar";
 import { LogoMark } from "@/components/Logo";
 import { useStore } from "@/lib/store";
-import { config } from "@/lib/config";
+import { burnLive, config } from "@/lib/config";
 import { formatUsd, fullName } from "@/lib/names";
 
 const S = config.suffix;
@@ -31,7 +31,9 @@ const FAQ = [
   },
   {
     q: "Where do the fees go?",
-    a: `Name fees and market fees go to a splitter contract: half to the team and half to a buyback contract that will buy and burn $${T}. That contract has no withdraw function.`,
+    a: burnLive
+      ? `Name fees and market fees go to a splitter contract: half to the team and half to a buyback contract that will buy and burn $${T}. That contract has no withdraw function.`
+      : `For now, name fees and the 2.5% market fee go to the PonsID team wallet through a fee contract. A buyback & burn of $${T} is planned once the token exists; it will be announced before it starts.`,
   },
   {
     q: "What is a primary name?",
