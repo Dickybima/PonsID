@@ -31,8 +31,8 @@ const fromEnv = process.env.NEXT_PUBLIC_PONSID_CONTRACTS
 export const config = {
   appName: "PonsID",
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://ponsid-gamma.vercel.app",
-  // Official X account. Set NEXT_PUBLIC_X_HANDLE (without @); the X links stay hidden until then.
-  x: { handle: process.env.NEXT_PUBLIC_X_HANDLE ?? "", url: `https://x.com/${process.env.NEXT_PUBLIC_X_HANDLE ?? ""}` },
+  // Official X account (NEXT_PUBLIC_X_HANDLE overrides it, without @).
+  x: { handle: process.env.NEXT_PUBLIC_X_HANDLE ?? "PonsIDxyz", url: `https://x.com/${process.env.NEXT_PUBLIC_X_HANDLE ?? "PonsIDxyz"}` },
   suffix: "pons",
   // Token bought back and burned with half of every name fee. Placeholder ticker until it launches.
   burnToken: "PID",

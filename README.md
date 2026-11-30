@@ -54,7 +54,7 @@ endpoint in production). Names are read from contract events, so once there are 
 Everything else (suffix, prices shown in preview, launchpad link, burn token ticker) is in `lib/config.ts`.
 
 Other build-time settings (all optional): `NEXT_PUBLIC_SITE_URL` (canonical URL, default `https://ponsid-gamma.vercel.app`),
-`NEXT_PUBLIC_X_HANDLE` (official X account without `@`; X links stay hidden until set) and `NEXT_PUBLIC_PONS_URL`
+`NEXT_PUBLIC_X_HANDLE` (official X account without `@`, default `PonsIDxyz`) and `NEXT_PUBLIC_PONS_URL`
 (link to the Pons launchpad app).
 
 ### Deploying on Vercel
