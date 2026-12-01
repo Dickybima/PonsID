@@ -1,6 +1,7 @@
-// Renders promo.html to public/brand/ponsid-promo.mp4 (1920x1080, 30 fps, with a synthesized pad).
-//   node brand-src/video/render.js            full render
-//   node brand-src/video/render.js --stills   a few stills only, for checking
+// Renders a video page to public/brand/*.mp4 (1920x1080, 30 fps, with a synthesized pad).
+//   node brand-src/video/render.js                              promo.html -> ponsid-promo.mp4
+//   node brand-src/video/render.js --src update.html --out ponsid-update.mp4
+//   add --stills for a few stills only, for checking
 const { chromium } = require("playwright");
 const { execFileSync } = require("child_process");
 const fs = require("fs");
@@ -43,17 +44,21 @@ function music(seconds, file) {
 
 (async () => {
   const stills = process.argv.includes("--stills");
+  const arg = (k, d) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : d);
+  const src = arg("--src", "promo.html");
+  const outName = arg("--out", "ponsid-promo.mp4");
   fs.mkdirSync(work, { recursive: true });
   const mark = fs.readFileSync(path.join(root, "public", "icon.svg"), "utf8");
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   await p.addInitScript((m) => { window.__CAPTURE = true; window.__MARK = m; }, mark);
-  await p.goto("file://" + path.join(dir, "promo.html"));
+  await p.goto("file://" + path.join(dir, src));
   await p.evaluate(() => document.fonts.ready);
   const duration = await p.evaluate(() => window.DURATION);
 
   if (stills) {
-    for (const t of [1.6, 3.2, 5.4, 8.8, 12.4, 14.6, 16.2, 18.8, 23.2, 26.8, 31.5]) {
+    const times = (await p.evaluate(() => window.STILLS)) || [1.6, 3.2, 5.4, 8.8, 12.4, 14.6, 16.2, 18.8, 23.2, 26.8, 31.5];
+    for (const t of times) {
       await p.evaluate((x) => window.render(x), t);
       await p.screenshot({ path: path.join(work, `still-${t}.png`) });
     }
@@ -72,7 +77,7 @@ function music(seconds, file) {
 
   const wav = path.join(work, "music.wav");
   music(duration, wav);
-  const out = path.join(root, "public", "brand", "ponsid-promo.mp4");
+  const out = path.join(root, "public", "brand", outName);
   execFileSync("ffmpeg", ["-y", "-v", "error", "-framerate", String(FPS), "-i", path.join(work, "f%05d.jpg"), "-i", wav,
     "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
     "-c:a", "aac", "-b:a", "160k", "-shortest", out], { stdio: "inherit" });

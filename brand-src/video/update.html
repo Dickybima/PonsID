@@ -1,0 +1,237 @@
+<!doctype html>
+<!-- PonsID update video (new prices + USDG), 1920x1080, 21 s. Drawn by render(t), captured by
+     `node brand-src/video/render.js --src update.html --out ponsid-update.mp4`. Open in a browser to preview. -->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: GeistW; font-weight: 600; src: url(../../node_modules/geist/dist/fonts/geist-sans/Geist-SemiBold.woff2); }
+  @font-face { font-family: GeistMonoW; font-weight: 600; src: url(../../node_modules/geist/dist/fonts/geist-mono/GeistMono-SemiBold.woff2); }
+  @font-face { font-family: IS; src: url(../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2); }
+  @font-face { font-family: IS; font-style: italic; src: url(../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2); }
+  @font-face { font-family: Geist; font-weight: 400; src: url(../../node_modules/geist/dist/fonts/geist-sans/Geist-Regular.woff2); }
+  @font-face { font-family: Geist; font-weight: 500; src: url(../../node_modules/geist/dist/fonts/geist-sans/Geist-Medium.woff2); }
+  @font-face { font-family: Geist; font-weight: 600; src: url(../../node_modules/geist/dist/fonts/geist-sans/Geist-SemiBold.woff2); }
+  @font-face { font-family: GM; font-weight: 400; src: url(../../node_modules/geist/dist/fonts/geist-mono/GeistMono-Regular.woff2); }
+  @font-face { font-family: GM; font-weight: 600; src: url(../../node_modules/geist/dist/fonts/geist-mono/GeistMono-SemiBold.woff2); }
+
+  :root { --bg: #110e08; --bg2: #1a1710; --line-d: #2b271c; --lime: #ccff00; --green: #00a805; --paper: #f5f6f0; --ink: #110e08; --ink2: #4b4a3f; --ink3: #87867a; --line: #e2e4d9; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Geist, sans-serif; }
+  .scene { position: absolute; inset: 0; opacity: 0; will-change: opacity, transform; }
+  .dark { background: radial-gradient(ellipse 1300px 800px at 50% 20%, #2a2516, #0a0804 70%); color: #f5f5ec; }
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(var(--dotc, #ccff0010) 1.6px, transparent 1.6px); background-size: 34px 34px; }
+  .abs { position: absolute; }
+  .center { left: 0; right: 0; text-align: center; }
+  .serif { font-family: IS; font-weight: 400; letter-spacing: -0.02em; line-height: 1; }
+  .serif i { font-style: italic; }
+  .mono { font-family: GM; }
+  .logo { display: flex; align-items: center; gap: 14px; }
+  .mk { display: inline-block; }
+  .word { font: 600 44px/1 GeistW; letter-spacing: -0.045em; display: inline-flex; align-items: center; }
+  .word b { font: 600 .42em/1 GeistMonoW; letter-spacing: 0; background: var(--lime); color: var(--ink); border-radius: .28em; padding: .22em .34em; margin-left: .22em; }
+  .kicker { display: inline-flex; align-items: center; gap: 12px; border: 1px solid #3a3526; border-radius: 999px; padding: 10px 22px; font: 500 26px GM; letter-spacing: .14em; color: #b7b5a5; }
+  .kicker i { width: 12px; height: 12px; border-radius: 50%; background: #3ddc42; box-shadow: 0 0 0 7px #3ddc4226; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 32px; box-shadow: 0 2px 0 #110e0808, 0 40px 80px -30px #110e0855; color: var(--ink); }
+  .row { display: flex; align-items: center; justify-content: space-between; padding: 30px 40px; border-top: 1px solid var(--line); font: 500 40px Geist; }
+  .row:first-child { border-top: 0; }
+  .row .len { color: var(--ink2); }
+  .row .p { font: 600 52px GM; }
+  .row.free { background: var(--lime); border-radius: 0 0 31px 31px; border-top-color: transparent; }
+  .row.free .len { color: var(--ink); }
+  .old { font: 400 30px GM; color: var(--ink3); text-decoration: line-through; margin-right: 22px; }
+  .seg { display: inline-flex; padding: 6px; border-radius: 20px; background: #eceee6; border: 1px solid var(--line); }
+  .seg span { padding: 12px 34px; border-radius: 15px; font: 600 30px Geist; color: var(--ink3); }
+  .seg span.on { background: #fff; color: var(--ink); box-shadow: 0 2px 8px -2px #110e0833; }
+  .btn { display: flex; align-items: center; justify-content: center; border-radius: 20px; font: 600 34px Geist; height: 96px; background: var(--lime); color: var(--ink); }
+  .tag { display: inline-flex; align-items: baseline; border-radius: 12px; padding: 6px 14px; font-family: GM; font-weight: 600; white-space: nowrap; }
+  .tag span { font-weight: 400; opacity: .7; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- S1: title -->
+  <section class="scene dark" id="s1">
+    <div class="dots"></div>
+    <div class="abs logo" id="s1logo" style="left:0;right:0;top:150px;justify-content:center"><span class="mk" style="width:72px;height:72px"></span><span class="word" style="font-size:56px">pons<b>ID</b></span></div>
+    <div class="abs center" id="s1kick" style="top:290px"><span class="kicker"><i></i>PONSID UPDATE</span></div>
+    <h1 class="abs center serif" id="s1h" style="top:400px;font-size:170px">New prices.</h1>
+    <h1 class="abs center serif" id="s1h2" style="top:590px;font-size:170px"><i style="color:var(--lime)">Pay in USDG.</i></h1>
+    <p class="abs center" id="s1sub" style="top:830px;font:400 38px Geist;color:#b7b5a5">.pons names on Robinhood Chain</p>
+  </section>
+
+  <!-- S2: price table -->
+  <section class="scene" id="s2" style="background:var(--paper)">
+    <div class="dots" style="--dotc:#110e0812"></div>
+    <div class="abs logo" style="left:120px;top:80px"><span class="mk" style="width:56px;height:56px"></span><span class="word" style="font-size:40px;color:var(--ink)">pons<b>ID</b></span></div>
+    <div class="abs" style="left:120px;top:290px;width:700px">
+      <p id="s2k" class="mono" style="font:500 26px GM;letter-spacing:.14em;color:var(--green)">YEARLY PRICE, IN USD</p>
+      <h2 id="s2h" class="serif" style="margin-top:26px;font-size:150px;color:var(--ink);line-height:1">Shorter,<br /><i style="color:var(--green)">cheaper.</i></h2>
+      <p id="s2sub" style="margin-top:40px;font:400 36px/1.4 Geist;color:var(--ink2)">Every name got cheaper.<br />6+ letters cost nothing.</p>
+    </div>
+    <div class="abs card" id="s2card" style="right:150px;top:190px;width:820px;overflow:hidden">
+      <div class="row s2r"><span class="len">3 letters</span><span><span class="old">$50</span><span class="p">$5</span></span></div>
+      <div class="row s2r"><span class="len">4 letters</span><span><span class="old">$15</span><span class="p">$3</span></span></div>
+      <div class="row s2r"><span class="len">5 letters</span><span><span class="old">$5</span><span class="p">$1</span></span></div>
+      <div class="row s2r free" id="s2free"><span class="len" style="font-weight:600">6+ letters</span><span><span class="old" style="color:#110e0899">$1</span><span class="p">FREE</span></span></div>
+    </div>
+    <p class="abs" id="s2foot" style="right:150px;top:900px;width:820px;text-align:right;font:400 26px Geist;color:var(--ink3)">Plus Robinhood Chain gas · from a wallet's 3rd name +$100</p>
+  </section>
+
+  <!-- S3: pay with USDG -->
+  <section class="scene" id="s3" style="background:#eef8dc">
+    <div class="dots" style="--dotc:#00a80514"></div>
+    <div class="abs logo" style="left:120px;top:80px"><span class="mk" style="width:56px;height:56px"></span><span class="word" style="font-size:40px;color:var(--ink)">pons<b>ID</b></span></div>
+    <div class="abs" style="left:120px;top:300px;width:720px">
+      <p id="s3k" style="font:500 26px GM;letter-spacing:.14em;color:var(--green)">NEW</p>
+      <h2 id="s3h" class="serif" style="margin-top:26px;font-size:170px;color:#0c4a0e;line-height:1">Pay with<br /><i style="color:var(--green)">USDG.</i></h2>
+      <p id="s3sub" style="margin-top:40px;font:400 36px/1.4 Geist;color:#2f5a1a">1 USDG = $1. No ETH price math.<br />ETH still works too.</p>
+    </div>
+    <div class="abs card" id="s3card" style="right:170px;top:210px;width:760px;padding:48px">
+      <div style="display:flex;align-items:center;gap:20px">
+        <span id="s3av" style="width:90px;height:90px;border-radius:24px;overflow:hidden"></span>
+        <span class="tag" style="font-size:44px;background:#ebffb5;color:#3b5200">abcd<span>.pons</span></span>
+        <span style="margin-left:auto;font:600 22px Geist;color:var(--green);background:#dcf7d8;padding:8px 16px;border-radius:999px">available</span>
+      </div>
+      <p style="margin-top:40px;font:500 26px Geist;color:var(--ink2)">Pay with</p>
+      <div class="seg" style="margin-top:14px"><span id="segU">USDG</span><span id="segE" class="on">ETH</span></div>
+      <div style="margin-top:36px;display:flex;justify-content:space-between;align-items:baseline">
+        <span style="font:500 30px Geist;color:var(--ink2)">Total</span>
+        <span id="s3price" style="font:600 56px GM">0.00185 ETH</span>
+      </div>
+      <div class="btn" id="s3btn" style="margin-top:34px">Claim for 0.00185 ETH</div>
+    </div>
+    <svg id="s3cursor" class="abs" width="60" height="60" viewBox="0 0 24 24" style="filter:drop-shadow(0 4px 6px #0005)"><path d="M4 2l16 9-7 2-3 7z" fill="#110e08" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+  </section>
+
+  <!-- S4: free names -->
+  <section class="scene dark" id="s4">
+    <div class="dots"></div>
+    <div class="abs logo" style="left:120px;top:80px"><span class="mk" style="width:56px;height:56px"></span><span class="word" style="font-size:40px">pons<b>ID</b></span></div>
+    <h2 class="abs center serif" id="s4h" style="top:200px;font-size:170px">6+ letters? <i style="color:var(--lime)">Free.</i></h2>
+    <div class="abs" id="s4search" style="left:460px;width:1000px;top:470px;height:120px;background:#fff;border-radius:32px;display:flex;align-items:center;padding:0 40px;gap:24px;color:var(--ink)">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#87867a" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span style="flex:1;font:400 50px GM"><span id="s4typed"></span><span style="color:var(--green)">.pons</span></span>
+    </div>
+    <div class="abs" id="s4result" style="left:460px;width:1000px;top:614px;background:#1a1710;border:1px solid #3a3526;border-radius:28px;padding:30px 40px;display:flex;align-items:center;gap:22px">
+      <span style="width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#ccff0026"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ccff00" stroke-width="3"><path d="m5 12 5 5L20 7"/></svg></span>
+      <span style="font:600 40px GM">yourname<span style="color:var(--lime)">.pons</span></span>
+      <span style="margin-left:auto;font:600 44px GM;color:var(--lime)">Free</span>
+    </div>
+    <div class="abs btn" id="s4btn" style="left:710px;width:500px;top:800px">Claim for free</div>
+    <p class="abs center" id="s4sub" style="top:950px;font:400 30px Geist;color:#7f7c6c">You only pay Robinhood Chain gas.</p>
+  </section>
+
+  <!-- S5: end -->
+  <section class="scene dark" id="s5">
+    <div class="dots" style="--dotc:#ccff0016"></div>
+    <div class="abs logo" id="s5logo" style="left:0;right:0;top:170px;justify-content:center"><span class="mk" style="width:80px;height:80px"></span><span class="word" style="font-size:64px">pons<b>ID</b></span></div>
+    <h1 class="abs center serif" id="s5h" style="top:330px;font-size:220px">Claim <i style="color:var(--lime)">yours.</i></h1>
+    <div class="abs center" id="s5url" style="top:640px"><span style="display:inline-block;padding:24px 52px;border-radius:26px;background:var(--lime);color:var(--ink);font:600 70px GM">ponsid.xyz</span></div>
+    <p class="abs center" id="s5sub" style="top:820px;font:400 36px Geist;color:#b7b5a5">USDG or ETH · Robinhood Chain · <b style="color:var(--lime);font-weight:500">@PonsIDxyz</b></p>
+  </section>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const easeInOut = (x) => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const prog = (t, a, d) => clamp((t - a) / d);
+function show(el, t, at, dur = .5, dy = 30) { const p = easeOut(prog(t, at, dur)); el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * dy}px)`; }
+function pop(el, t, at, dur = .5) { const p = easeOut(prog(t, at, dur)); el.style.opacity = p; el.style.transform = `scale(${.9 + .1 * p})`; }
+
+// Same avatar as the website (components/Avatar.tsx).
+function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+const HUES = [160, 172, 190, 210, 38, 12, 280, 330];
+function avatar(label) {
+  const h = hash(label), hue = HUES[h % HUES.length], hue2 = HUES[(h >> 3) % HUES.length];
+  let rects = "";
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) if (((h >> (y * 3 + x + 5)) & 1) === 1) {
+    rects += `<rect x="${4 + x * 4.8}" y="${4 + y * 4.8}" width="4.8" height="4.8" rx="1.2"/>`;
+    if (x < 2) rects += `<rect x="${4 + (4 - x) * 4.8}" y="${4 + y * 4.8}" width="4.8" height="4.8" rx="1.2"/>`;
+  }
+  return `<svg viewBox="0 0 32 32" width="100%" height="100%"><defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue} 70% 55%)"/><stop offset="1" stop-color="hsl(${hue2} 70% 42%)"/></linearGradient></defs><rect width="32" height="32" fill="url(#ga)"/><g fill="#ffffffd9">${rects}</g></svg>`;
+}
+
+const MARK = window.__MARK || "";
+document.querySelectorAll(".mk").forEach((m) => (m.innerHTML = MARK.replace('viewBox="0 0 64 64"', 'viewBox="0 0 64 64" width="100%" height="100%"')));
+$("s3av").innerHTML = avatar("abcd");
+
+const SCENES = [["s1", 0, 3.4], ["s2", 3.4, 8.6], ["s3", 8.6, 13.8], ["s4", 13.8, 17.8], ["s5", 17.8, 21]];
+const DURATION = 21;
+const X = 0.4;
+window.STILLS = [2.6, 5.0, 7.8, 9.4, 12.6, 16.6, 20];
+
+function render(t) {
+  for (const [id, a, b] of SCENES) {
+    const el = $(id);
+    const inP = a === 0 ? 1 : easeInOut(prog(t, a - X / 2, X));
+    const outP = b === DURATION ? 1 : 1 - easeInOut(prog(t, b - X / 2, X));
+    const o = Math.min(inP, outP);
+    el.style.opacity = o;
+    el.style.display = o <= 0 ? "none" : "block";
+    el.style.transform = `scale(${1.015 - .015 * inP + (1 - outP) * .02})`;
+  }
+
+  { const l = t;
+    show($("s1logo"), l, .1, .6, 20);
+    pop($("s1kick"), l, .4, .5);
+    show($("s1h"), l, .7, .7, 40);
+    show($("s1h2"), l, 1.2, .7, 40);
+    show($("s1sub"), l, 1.9, .6); }
+
+  { const l = t - 3.4;
+    show($("s2k"), l, .2, .5); show($("s2h"), l, .35, .7, 40); show($("s2sub"), l, .9, .6);
+    show($("s2card"), l, .3, .7, 40);
+    document.querySelectorAll(".s2r").forEach((el, i) => show(el, l, .9 + i * .45, .5, 20));
+    const g = easeOut(prog(l, 2.6, .8)) * (0.6 + 0.4 * Math.sin(l * 4));
+    $("s2free").style.boxShadow = `inset 0 0 0 ${g * 4}px #00a80555`;
+    show($("s2foot"), l, 3.2, .6, 10); }
+
+  { const l = t - 8.6;
+    show($("s3k"), l, .2, .5); show($("s3h"), l, .35, .7, 40); show($("s3sub"), l, .9, .6);
+    show($("s3card"), l, .3, .7, 40);
+    const usdg = l > 1.9;
+    $("segU").className = usdg ? "on" : ""; $("segE").className = usdg ? "" : "on";
+    $("s3price").textContent = usdg ? "3.00 USDG" : "0.00185 ETH";
+    $("s3btn").textContent = usdg ? "Claim for 3.00 USDG" : "Claim for 0.00185 ETH";
+    const press = l > 3.4 && l < 3.6 ? .96 : 1;
+    $("s3btn").style.transform = `scale(${press})`;
+    $("s3btn").style.background = l > 3.6 ? "#00a805" : "var(--lime)";
+    $("s3btn").style.color = l > 3.6 ? "#fff" : "var(--ink)";
+    if (l > 3.6) $("s3btn").textContent = "✓ abcd.pons is yours";
+    // cursor: to the USDG tab, then to the button
+    const c = $("s3cursor");
+    const p1 = easeInOut(prog(l, 1.0, .8)), p2 = easeInOut(prog(l, 2.4, .9));
+    const x = 1560 + (1100 - 1560) * p1 + (1360 - 1100) * p2;
+    const y = 1000 + (478 - 1000) * p1 + (712 - 478) * p2;
+    c.style.left = x + "px"; c.style.top = y + "px"; c.style.opacity = clamp(prog(l, .8, .3)) * (1 - clamp(prog(l, 4.6, .3))); }
+
+  { const l = t - 13.8;
+    show($("s4h"), l, .2, .7, 40);
+    show($("s4search"), l, .6, .5);
+    const w = "yourname"; $("s4typed").textContent = w.slice(0, Math.floor(clamp((l - .9) / .8) * w.length));
+    pop($("s4result"), l, 1.9, .5);
+    pop($("s4btn"), l, 2.4, .5);
+    show($("s4sub"), l, 2.8, .5, 10); }
+
+  { const l = t - 17.8;
+    show($("s5logo"), l, .1, .6, 20);
+    show($("s5h"), l, .3, .7, 40);
+    pop($("s5url"), l, .9, .6);
+    show($("s5sub"), l, 1.4, .6); }
+}
+window.render = render;
+window.DURATION = DURATION;
+
+if (!window.__CAPTURE) {
+  const t0 = performance.now();
+  const loop = (now) => { render(((now - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+} else render(0);
+</script>
+</body>
+</html>
