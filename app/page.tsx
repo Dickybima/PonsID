@@ -291,7 +291,8 @@ function IdCards({ label }: { label: string }) {
 
 export default function Home() {
   const { names } = useStore();
-  const labels = [...names.map((n) => n.label), ...FALLBACK].filter((l, i, a) => a.indexOf(l) === i).slice(0, 12);
+  const listed = config.showRegisteredNames ? names : [];
+  const labels = [...listed.map((n) => n.label), ...FALLBACK].filter((l, i, a) => a.indexOf(l) === i).slice(0, 12);
   const forSale = names.filter((n) => n.listing).length;
   const owners = new Set(names.map((n) => n.owner.toLowerCase())).size;
   const [open, setOpen] = useState(0);
@@ -339,7 +340,7 @@ export default function Home() {
               ))}
             </dl>
           </div>
-          <IdCards label={labels[0] ?? "nova"} />
+          <IdCards label={config.showRegisteredNames ? (labels[0] ?? "nova") : "nova"} />
         </div>
       </section>
 
@@ -393,12 +394,12 @@ export default function Home() {
           </h2>
           <p className="mt-4 text-ink-2">Every .{S} name gets its own avatar, a bio and links. Same name, same face, in every app that reads it.</p>
           <Link href="/explore" className="btn btn-ghost mt-6 !rounded-full">
-            Explore all names
+            {config.showRegisteredNames ? "Explore all names" : "Search a name"}
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </Link>
         </div>
         <div className="card divide-y divide-line overflow-hidden p-0">
-          {names.slice(0, 6).map((n, i) => (
+          {listed.slice(0, 6).map((n, i) => (
             <Link key={n.label} href={`/${fullName(n.label)}`} className="flex items-center gap-4 px-5 py-4 transition hover:bg-bg-sunk">
               <Avatar label={n.label} size={44} />
               <div className="min-w-0 flex-1">
@@ -413,7 +414,21 @@ export default function Home() {
               </span>
             </Link>
           ))}
-          {names.length === 0 && <p className="p-6 text-ink-3">The first profiles appear here as names are claimed.</p>}
+          {!config.showRegisteredNames && (
+            <div className="p-6">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-ink-3">Example</p>
+              <div className="mt-4 flex items-center gap-4">
+                <Avatar label="nova" size={56} />
+                <div>
+                  <Tag label="nova" color="mint" className="text-base" />
+                  <p className="mt-1 text-xs text-ink-3">primary name</p>
+                </div>
+              </div>
+              <p className="mt-4 text-sm text-ink-2">Builder by day, collector by night. Living on {config.chain.name}.</p>
+              <p className="mt-4 text-xs text-ink-3">Claim a name to set your own bio. Search any name to see if it is free.</p>
+            </div>
+          )}
+          {config.showRegisteredNames && names.length === 0 && <p className="p-6 text-ink-3">The first profiles appear here as names are claimed.</p>}
         </div>
       </section>
 

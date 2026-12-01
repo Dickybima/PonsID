@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Avatar } from "@/components/Avatar";
+import { NameSearch } from "@/components/NameSearch";
 import { config } from "@/lib/config";
 import { useStore } from "@/lib/store";
 import { formatNative, fullName, shortAddr } from "@/lib/names";
@@ -32,6 +33,19 @@ export default function Explore() {
     ["sale", "For sale", forSale],
     ["none", "Not for sale", names.length - forSale],
   ];
+
+  // Registered names are not listed publicly: offer search instead.
+  if (!config.showRegisteredNames)
+    return (
+      <div className="mx-auto max-w-2xl px-5 py-16 text-center">
+        <p className="font-mono text-xs uppercase tracking-wider text-brand">Explore</p>
+        <h1 className="display mt-2 text-5xl sm:text-6xl">Find a .{config.suffix} name</h1>
+        <p className="mx-auto mt-3 max-w-md text-ink-2">Type any name to see if it is free and what it costs.</p>
+        <div className="mt-8 text-left">
+          <NameSearch large />
+        </div>
+      </div>
+    );
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-10">
