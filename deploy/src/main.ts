@@ -143,6 +143,7 @@ async function connect() {
       show("step-price");
       checkMarket();
       checkUsdg();
+      showNamePrices();
       showFees();
     } else {
       show("step-config");
@@ -453,6 +454,79 @@ async function enableUsdg() {
   }
 }
 
+// ------------------------------------------------------------ name prices
+
+const CTRL_ABI = [
+  { type: "function", name: "yearlyUsdByLength", inputs: [{ type: "uint256" }], outputs: [{ type: "uint256" }], stateMutability: "view" },
+  { type: "function", name: "defaultYearlyUsd", inputs: [], outputs: [{ type: "uint256" }], stateMutability: "view" },
+  { type: "function", name: "extraUsdAfterTwo", inputs: [], outputs: [{ type: "uint256" }], stateMutability: "view" },
+  { type: "function", name: "maxPerWallet", inputs: [], outputs: [{ type: "uint256" }], stateMutability: "view" },
+  {
+    type: "function", name: "setYearlyPrices", stateMutability: "nonpayable", outputs: [],
+    inputs: [{ type: "uint256[]" }, { type: "uint256[]" }, { type: "uint256" }],
+  },
+  { type: "function", name: "setWalletRules", stateMutability: "nonpayable", outputs: [], inputs: [{ type: "uint256" }, { type: "uint256" }] },
+] as const;
+const controllerAddr = () => (live?.controller ?? saved().controller) as Address | undefined;
+const usd = (v: bigint) => String(Number(formatEther(v)));
+let current: { p: bigint[]; d: bigint; extra: bigint; max: bigint } | null = null;
+
+async function showNamePrices() {
+  const a = controllerAddr();
+  if (!a) return;
+  show("step-names");
+  const read = (functionName: "yearlyUsdByLength" | "defaultYearlyUsd" | "extraUsdAfterTwo" | "maxPerWallet", args?: [bigint]) =>
+    pub().readContract({ address: a, abi: CTRL_ABI, functionName, args } as never) as Promise<bigint>;
+  const [p3, p4, p5, d, extra, max] = await Promise.all([read("yearlyUsdByLength", [3n]), read("yearlyUsdByLength", [4n]), read("yearlyUsdByLength", [5n]), read("defaultYearlyUsd"), read("extraUsdAfterTwo"), read("maxPerWallet")]);
+  current = { p: [p3, p4, p5], d, extra, max };
+  // A length priced at 0 falls back to the default (6+) price in the contract.
+  $<HTMLInputElement>("p3").value = usd(p3 || d);
+  $<HTMLInputElement>("p4").value = usd(p4 || d);
+  $<HTMLInputElement>("p5").value = usd(p5 || d);
+  $<HTMLInputElement>("p6").value = usd(d);
+  $<HTMLInputElement>("pextra").value = usd(extra);
+  $<HTMLInputElement>("pmax").value = String(max);
+}
+
+async function saveNamePrices() {
+  setError(null);
+  const a = controllerAddr();
+  if (!a || !current) return;
+  const num = (id: string) => {
+    const v = Number($<HTMLInputElement>(id).value.replace(",", "."));
+    if (!(v >= 0) || !Number.isFinite(v)) throw new Error("Isi harga dengan angka 0 atau lebih.");
+    return parseEther(v.toFixed(6));
+  };
+  const btn = $<HTMLButtonElement>("names-btn");
+  btn.disabled = true;
+  try {
+    const [p3, p4, p5, d, extra] = ["p3", "p4", "p5", "p6", "pextra"].map(num);
+    const max = BigInt(Math.max(1, Math.floor(Number($<HTMLInputElement>("pmax").value) || 0)));
+    // Lengths 3-5 must be > 0 to be their own price (0 means "use the 6+ price"); free ones take the default when it is 0.
+    for (const v of [p3, p4, p5]) if (v === 0n && d !== 0n) throw new Error("Harga 0 untuk 3–5 huruf hanya bisa kalau 6+ huruf juga 0.");
+    await ensureChain();
+    const sent: string[] = [];
+    if (p3 !== (current.p[0] || current.d) || p4 !== (current.p[1] || current.d) || p5 !== (current.p[2] || current.d) || d !== current.d) {
+      const hash = await sendTx({ to: a, data: encodeFunctionData({ abi: CTRL_ABI, functionName: "setYearlyPrices", args: [[3n, 4n, 5n], [p3, p4, p5], d] }) });
+      const r = await pub().waitForTransactionReceipt({ hash });
+      if (r.status !== "success") throw new Error("Gagal menyimpan harga");
+      sent.push("harga");
+    }
+    if (extra !== current.extra || max !== current.max) {
+      const hash = await sendTx({ to: a, data: encodeFunctionData({ abi: CTRL_ABI, functionName: "setWalletRules", args: [extra, max] }) });
+      const r = await pub().waitForTransactionReceipt({ hash });
+      if (r.status !== "success") throw new Error("Gagal menyimpan aturan wallet");
+      sent.push("aturan wallet");
+    }
+    $("names-note").textContent = sent.length ? `Tersimpan: ${sent.join(" dan ")}. Kabari Claude di chat supaya teks harga di website ikut disesuaikan.` : "Tidak ada perubahan.";
+    await showNamePrices();
+  } catch (e) {
+    setError(errText(e));
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 // ------------------------------------------------------------------ fees
 
 const FEE_ABI = [{ type: "function", name: "distribute", inputs: [], outputs: [], stateMutability: "nonpayable" }] as const;
@@ -553,6 +627,7 @@ async function boot() {
   $("price-update-btn").addEventListener("click", updatePrice);
   $("fees-btn").addEventListener("click", distributeFees);
   $("usdg-btn").addEventListener("click", enableUsdg);
+  $("names-btn").addEventListener("click", saveNamePrices);
   $("usdg-copy").addEventListener("click", async () => {
     const t = $<HTMLTextAreaElement>("usdg-result");
     try {

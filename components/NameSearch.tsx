@@ -100,7 +100,7 @@ export function NameSearch({
                 <p className="text-sm text-ink-3">
                   {taken
                     ? `Owned by ${shortAddr(taken.owner)}${taken.listing ? ` · for sale ${formatNative(taken.listing.price)}` : ""}`
-                    : `${formatUsd(yearlyUsd(label))} / year · ${formatNative(usdToNative(yearlyUsd(label)))}`}
+                    : yearlyUsd(label) === 0 ? "Free" : `${formatUsd(yearlyUsd(label))} / year · ${formatNative(usdToNative(yearlyUsd(label)))}`}
                 </p>
               </div>
               <span

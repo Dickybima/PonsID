@@ -117,6 +117,19 @@
     </div>
   </section>
 
+  <section id="step-names" class="card hidden">
+    <h2>Harga nama per tahun (USD)</h2>
+    <p class="hint">Dibayar dengan USDG (1 USDG = $1) atau ETH. Isi 0 untuk gratis. Hanya wallet admin yang bisa mengubah.</p>
+    <div class="row"><span>3 huruf</span><span><input id="p3" inputmode="decimal" style="width:120px;text-align:right" /></span></div>
+    <div class="row"><span>4 huruf</span><span><input id="p4" inputmode="decimal" style="width:120px;text-align:right" /></span></div>
+    <div class="row"><span>5 huruf</span><span><input id="p5" inputmode="decimal" style="width:120px;text-align:right" /></span></div>
+    <div class="row"><span>6+ huruf</span><span><input id="p6" inputmode="decimal" style="width:120px;text-align:right" /></span></div>
+    <div class="row"><span>Tambahan mulai nama ke-3 per wallet</span><span><input id="pextra" inputmode="decimal" style="width:120px;text-align:right" /></span></div>
+    <div class="row"><span>Maksimal nama per wallet</span><span><input id="pmax" inputmode="numeric" style="width:120px;text-align:right" /></span></div>
+    <button id="names-btn" class="ghost">Simpan harga</button>
+    <div id="names-note" class="hint"></div>
+  </section>
+
   <section id="step-price" class="card hidden">
     <h2>Perbarui harga ETH</h2>
     <p class="hint">Harga nama dihitung dalam USD lalu dibayar dengan ETH. Harga ETH yang tercatat berlaku 30 hari. Perbarui di sini sebelum lewat 30 hari, atau kalau harga ETH sudah banyak berubah. Hanya wallet admin yang bisa.</p>

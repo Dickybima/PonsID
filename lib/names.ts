@@ -51,6 +51,11 @@ export function formatNative(n: number) {
   return `${n.toFixed(digits)} ${config.chain.nativeSymbol}`;
 }
 
+/** A yearly or total price for display: "Free" when it costs nothing. */
+export function formatPrice(n: number) {
+  return n === 0 ? "Free" : formatUsd(n);
+}
+
 export function formatUsd(n: number) {
   return n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: n < 10 ? 2 : 0 });
 }

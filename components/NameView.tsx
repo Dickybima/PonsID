@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { USD_TOKEN_SYMBOL, config, isPreview, usdPayments } from "@/lib/config";
 import { useStore, type PayWith, type Quote } from "@/lib/store";
-import { formatNative, formatUsd, fullName, normalize, shortAddr, validate } from "@/lib/names";
+import { formatNative, formatPrice, formatUsd, fullName, normalize, shortAddr, validate } from "@/lib/names";
 import { Avatar } from "./Avatar";
 import { useAction } from "./useAction";
 
@@ -98,7 +98,7 @@ function Register({ label }: { label: string }) {
           <span className="w-24 text-center font-semibold">{years} year{years > 1 ? "s" : ""}</span>
           <button className="btn btn-ghost !px-3" onClick={() => setYears((y) => Math.min(10, y + 1))} aria-label="More years">+</button>
         </div>
-        {usdPayments && (
+        {usdPayments && !(q && q.usd === 0) && (
           <>
             <p className="mt-6 text-sm font-medium">Pay with</p>
             <div className="mt-2 inline-flex rounded-xl border border-line bg-bg-sunk p-1" role="radiogroup" aria-label="Pay with">
@@ -143,7 +143,9 @@ function Register({ label }: { label: string }) {
                 ? "Confirm in your wallet…"
                 : !q
                   ? "Getting price…"
-                  : pay === "USDG"
+                  : q.usd === 0
+                    ? "Claim for free"
+                    : pay === "USDG"
                     ? `Claim for ${q.usd.toFixed(2)} ${USD_TOKEN_SYMBOL}`
                     : q.eth === null
                       ? `${config.chain.nativeSymbol} price unavailable, pay with ${USD_TOKEN_SYMBOL}`
@@ -157,12 +159,12 @@ function Register({ label }: { label: string }) {
       <div className="card h-fit p-6 text-sm">
         <p className="font-semibold">Price</p>
         <dl className="mt-3 space-y-2">
-          <div className="flex justify-between"><dt className="text-ink-2">{years} year{years > 1 ? "s" : ""}</dt><dd>{q ? formatUsd(q.usd) : "…"}</dd></div>
-          <div className="flex justify-between border-t border-line pt-2 font-semibold"><dt>Total</dt><dd>{q ? formatUsd(q.usd) : "…"}</dd></div>
-          {usdPayments && (
+          <div className="flex justify-between"><dt className="text-ink-2">{years} year{years > 1 ? "s" : ""}</dt><dd>{q ? formatPrice(q.usd) : "…"}</dd></div>
+          <div className="flex justify-between border-t border-line pt-2 font-semibold"><dt>Total</dt><dd>{q ? formatPrice(q.usd) : "…"}</dd></div>
+          {usdPayments && q?.usd !== 0 && (
             <div className={`flex justify-between ${pay === "USDG" ? "font-medium text-ink" : "text-ink-3"}`}><dt>In {USD_TOKEN_SYMBOL}</dt><dd className="font-mono">{q ? `${q.usd.toFixed(2)} ${USD_TOKEN_SYMBOL}` : "…"}</dd></div>
           )}
-          <div className={`flex justify-between ${pay === "ETH" && usdPayments ? "font-medium text-ink" : "text-ink-3"}`}><dt>In {config.chain.nativeSymbol}</dt><dd className="font-mono">{q ? (q.eth === null ? "unavailable" : formatNative(q.eth)) : "…"}</dd></div>
+          {q?.usd !== 0 && <div className={`flex justify-between ${pay === "ETH" && usdPayments ? "font-medium text-ink" : "text-ink-3"}`}><dt>In {config.chain.nativeSymbol}</dt><dd className="font-mono">{q ? (q.eth === null ? "unavailable" : formatNative(q.eth)) : "…"}</dd></div>}
         </dl>
         <p className="mt-4 text-xs text-ink-3">
           From a wallet&apos;s third name, each new name costs ${config.pricing.extraPerNameAfterTwo} more (included above when it applies).

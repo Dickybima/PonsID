@@ -25,7 +25,7 @@ const FAQ = [
   },
   {
     q: "How much does a name cost?",
-    a: `Names are priced per year in USD and paid in ${PAY}${usdPayments ? ` (1 ${USD_TOKEN_SYMBOL} = $1; ${N} at the live price)` : " at the live price"}. Short names cost more: 3 characters ${formatUsd(config.pricing.byLength[3])}, 4 characters ${formatUsd(config.pricing.byLength[4])}, 5 characters ${formatUsd(config.pricing.byLength[5])}, 6 or more ${formatUsd(config.pricing.default)}. A wallet's first two names cost just that; from the third, each new one costs ${formatUsd(config.pricing.extraPerNameAfterTwo)} more, up to ${config.pricing.maxNamesPerWallet} names. The exact ${N} amount is shown before you sign.`,
+    a: `Names are priced per year in USD and paid in ${PAY}${usdPayments ? ` (1 ${USD_TOKEN_SYMBOL} = $1; ${N} at the live price)` : " at the live price"}. Short names cost more: 3 characters ${formatUsd(config.pricing.byLength[3])}, 4 characters ${formatUsd(config.pricing.byLength[4])}, 5 characters ${formatUsd(config.pricing.byLength[5])}, 6 or more ${config.pricing.default === 0 ? "free" : formatUsd(config.pricing.default)}. A wallet's first two names cost just that; from the third, each new one costs ${formatUsd(config.pricing.extraPerNameAfterTwo)} more, up to ${config.pricing.maxNamesPerWallet} names. The exact ${N} amount is shown before you sign.`,
   },
   {
     q: "Can I sell my name?",
@@ -358,7 +358,7 @@ export default function Home() {
           <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-6">
             {[
               { t: "Search", d: "Check any name instantly. 3 to 63 characters: a-z, 0-9 and hyphens.", tag: <Tag label={S} color="mint" /> },
-              { t: "Claim", d: `Pay in ${PAY}. The name lands in your wallet as an NFT and can be your primary name.`, tag: <span className="font-mono text-sm">{formatUsd(config.pricing.default)} / year</span> },
+              { t: "Claim", d: `Pay in ${PAY}. The name lands in your wallet as an NFT and can be your primary name.`, tag: <span className="font-mono text-sm">{config.pricing.default === 0 ? "6+ letters · free" : `${formatUsd(config.pricing.default)} / year`}</span> },
               { t: "Keep or sell", d: `Use it as your name, or list it for sale in ${N}. Buy other names straight from their owners.`, tag: <span className="font-mono text-sm">for sale · 5 {N}</span> },
             ].map((s, i) => (
               <li key={s.t} className="relative">
@@ -443,7 +443,7 @@ export default function Home() {
             <h2 className="display text-5xl sm:text-6xl">
               Find yours <span className="italic">first.</span>
             </h2>
-            <p className="mt-3 max-w-sm text-[#110e08]/75">Good names go fast. Check yours now, from {formatUsd(config.pricing.default)} a year.</p>
+            <p className="mt-3 max-w-sm text-[#110e08]/75">Good names go fast. Check yours now{config.pricing.default === 0 ? ": 6+ letter names are free." : `, from ${formatUsd(config.pricing.default)} a year.`}</p>
           </div>
           <NameSearch large placeholder={`Register your .${S}`} />
         </div>

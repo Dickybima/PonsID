@@ -403,6 +403,7 @@ async function ensureAllowance(account: Address, amount: bigint) {
 /** Registers paying in USDG: an approval (when needed), then the registration. */
 export async function registerWithUsd(account: Address, label: string, years: number, makePrimary: boolean) {
   const amount = toToken(await registerUsd(label, years, account));
+  if (amount === 0n) return register(account, label, years, makePrimary); // free: no token transfer
   await ensureAllowance(account, amount);
   return send(account, {
     address: c().controller,
@@ -414,6 +415,7 @@ export async function registerWithUsd(account: Address, label: string, years: nu
 
 export async function renewWithUsd(account: Address, label: string, years: number) {
   const yearly = await publicClient.readContract({ address: c().controller, abi: abi.controller, functionName: "yearlyUsd", args: [label] });
+  if (yearly === 0n) return renew(account, label, years); // free: no token transfer
   await ensureAllowance(account, toToken(yearly * BigInt(years)));
   return send(account, { address: c().controller, abi: abi.controller, functionName: "renewWithToken", args: [label, BigInt(years) * YEAR] });
 }

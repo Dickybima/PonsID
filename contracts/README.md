@@ -6,7 +6,7 @@ Solidity 0.8.26, OpenZeppelin 5, Hardhat.
 | --- | --- |
 | `PonsRegistrar` | ERC-721 for `.pons` names. id = `keccak256(label)`. Expiry + 30-day grace; expired names can't move or be used. On-chain SVG `tokenURI`. |
 | `PonsResolver` | Address + text records and primary names. Records are keyed by (name, current owner), so they reset when a name changes hands. |
-| `PonsController` | Public `register` / `renew`. USD prices per year by length (3: $50, 4: $15, 5: $5, 6+: $1), +$100 from a wallet's 3rd name, 5 names max, 1–10 years. Paid in ETH; excess refunded. |
+| `PonsController` | Public `register` / `renew`. USD prices per year by length (contract defaults 3: $50, 4: $15, 5: $5, 6+: $1; mainnet set to 3: $5, 4: $3, 5: $1, 6+: free from `/deploy`), +$100 from a wallet's 3rd name, 5 names max, 1–10 years. Paid in ETH; excess refunded. |
 | `ManualPriceSource` | ETH/USD price posted by a keeper. Rejected when older than 1 hour; a keeper move is capped at 20%. Swap for an oracle via `controller.setPriceSource`. |
 | `FeeSplitter` | Immutable 50/50 split: `BuybackBurner` / team. |
 | `BuybackBurner` | No withdraw. Swaps ETH for the burn token on its Uniswap v4 pool (Pons pool) and sends the output to `0x…dEaD` in the same transaction. Keeper-run with `minOut`. Pool set once. |

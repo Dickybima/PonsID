@@ -349,3 +349,24 @@ describe("PonsController: paying in a USD stablecoin (USDG)", () => {
     await expect(ethOnly.connect(alice).registerWithToken("budi", YEAR, false)).to.be.revertedWithCustomError(ethOnly, "TokenPaymentsOff");
   });
 });
+
+describe("PonsController: new price table (3: $5, 4: $3, 5: $1, 6+: free)", () => {
+  it("charges the new prices and registers 6+ letter names for free", async () => {
+    const { controller, registrar, usd, alice, team, splitter } = await deploy();
+    await controller.setYearlyPrices([3, 4, 5], [5n * E18, 3n * E18, 1n * E18], 0);
+    expect(await controller.registerPriceUsd("abc", YEAR, alice.address)).to.equal(5n * E18);
+    expect(await controller.registerPriceUsd("abcd", YEAR, alice.address)).to.equal(3n * E18);
+    expect(await controller.registerPriceUsd("abcde", YEAR, alice.address)).to.equal(1n * E18);
+    expect(await controller.registerPriceUsd("abcdef", YEAR, alice.address)).to.equal(0n);
+    const [, eth] = await controller.registerPrice("abcdef", YEAR, alice.address);
+    expect(eth).to.equal(0n);
+    // free name: ETH path with no value
+    await expect(controller.connect(alice).register("abcdef", YEAR, true, { value: 0 })).to.changeEtherBalance(splitter, 0n);
+    expect(await registrar.ownerOf(await registrar.idOf("abcdef"))).to.equal(alice.address);
+    // paid name in USDG
+    await usd.connect(alice).approve(controller, 3_000_000n);
+    await expect(controller.connect(alice).registerWithToken("abcd", YEAR, false)).to.changeTokenBalance(usd, team, 3_000_000n);
+    // renewing a free name costs nothing
+    await controller.connect(alice).renew("abcdef", YEAR, { value: 0 });
+  });
+});

@@ -60,8 +60,8 @@ export const config = {
 
   pricing: {
     // Yearly price in USD by name length. Mirrors PonsController's defaults (used in preview).
-    byLength: { 3: 50, 4: 15, 5: 5 } as Record<number, number>,
-    default: 1,
+    byLength: { 3: 5, 4: 3, 5: 1 } as Record<number, number>,
+    default: 0, // 6+ letters are free
     extraPerNameAfterTwo: 100,
     maxNamesPerWallet: 5,
     previewEthUsd: 3500,
