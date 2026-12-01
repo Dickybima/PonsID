@@ -41,6 +41,11 @@ export const config = {
   privyAppId: process.env.NEXT_PUBLIC_PRIVY_APP_ID ?? "cmx3mpawv023k0hjxppzpllat",
   // Token bought back and burned with half of every name fee. Placeholder ticker until it launches.
   burnToken: "PID",
+  // Official $PID token on Robinhood Chain (launched 2026-12-01). Shown on the site so people can
+  // check they hold the real one.
+  token: { symbol: "PID", name: "PonsID", address: "0x3f8fd1291cb7834075add0ef7e1f5954e2caa77e", decimals: 18 } as
+    | { symbol: string; name: string; address: `0x${string}`; decimals: number }
+    | null,
 
   chain: {
     name: "Robinhood Chain",

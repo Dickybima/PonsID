@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
+import { TokenBadge } from "./TokenBadge";
 import { USD_TOKEN_SYMBOL, config, usdPayments } from "@/lib/config";
 
 const LINKS = [
@@ -36,10 +37,13 @@ export function Footer() {
             .{config.suffix} names on {config.chain.name}, paid in {usdPayments ? `${USD_TOKEN_SYMBOL} or ${config.chain.nativeSymbol}` : config.chain.nativeSymbol} and owned as NFTs. An independent
             project, not affiliated with Robinhood or Robinhood Chain. Nothing here is financial advice.
           </p>
+          <div className="flex flex-wrap items-center gap-2">
+          <TokenBadge />
           <span className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-line px-3 py-1 font-mono">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--ok)]" />
             {config.chain.name} · {config.chain.chainId}
           </span>
+          </div>
         </div>
       </div>
     </footer>

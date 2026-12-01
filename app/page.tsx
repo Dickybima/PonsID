@@ -37,6 +37,14 @@ const FAQ = [
       ? `Name fees and market fees go to a splitter contract: half to the team and half to a buyback contract that will buy and burn $${T}. That contract has no withdraw function.`
       : `For now, name fees and the 2.5% market fee go to the PonsID team wallet through a fee contract. A buyback & burn of $${T} is planned once the token exists; it will be announced before it starts.`,
   },
+  ...(config.token
+    ? [
+        {
+          q: `What is $${config.token.symbol}?`,
+          a: `$${config.token.symbol} is the official PonsID token on ${config.chain.name}. The only official contract is ${config.token.address}. Any other token using the $${config.token.symbol} ticker is not ours. You don't need $${config.token.symbol} to claim or use a .${S} name.`,
+        },
+      ]
+    : []),
   {
     q: "What is a primary name?",
     a: "The name apps show for your address. You can own several names but only one is primary. Set it when you register or later from your dashboard.",

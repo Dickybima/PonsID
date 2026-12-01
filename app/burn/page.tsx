@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { burnLive, config } from "@/lib/config";
+import { TokenBadge } from "@/components/TokenBadge";
 
 export default function Burn() {
   return (
@@ -9,8 +10,11 @@ export default function Burn() {
       <p className="mx-auto mt-4 max-w-lg text-ink-2">
         {burnLive
           ? `Half of every name fee is already set aside onchain for buying back and burning $${config.burnToken}. The dashboard with burn figures opens once $${config.burnToken} is live on ${config.launchpad.name}.`
-          : `A buyback & burn of $${config.burnToken} is planned once the token is live on ${config.launchpad.name}. Until then, name fees go to the team. This page will show the burn figures when it starts.`}
+          : config.token
+            ? `$${config.burnToken} is live. A buyback & burn from name fees is not active yet: for now, name fees go to the team. This page will show the burn figures if and when it starts.`
+            : `A buyback & burn of $${config.burnToken} is planned once the token is live on ${config.launchpad.name}. Until then, name fees go to the team. This page will show the burn figures when it starts.`}
       </p>
+      <div className="mt-6 flex justify-center"><TokenBadge /></div>
       <Link href="/" className="btn btn-brand mt-8">Claim a .{config.suffix} name</Link>
     </div>
   );
