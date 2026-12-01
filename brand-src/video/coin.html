@@ -1,0 +1,161 @@
+<!doctype html>
+<!-- $PID coin reveal, 1920x1080, 13 s. Drawn by render(t), captured by
+     `node brand-src/video/render.js --src coin.html --out ponsid-coin.mp4`. Open in a browser to preview. -->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: GeistW; font-weight: 600; src: url(../../node_modules/geist/dist/fonts/geist-sans/Geist-SemiBold.woff2); }
+  @font-face { font-family: GeistMonoW; font-weight: 600; src: url(../../node_modules/geist/dist/fonts/geist-mono/GeistMono-SemiBold.woff2); }
+  @font-face { font-family: IS; src: url(../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2); }
+  @font-face { font-family: IS; font-style: italic; src: url(../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2); }
+  @font-face { font-family: Geist; font-weight: 400; src: url(../../node_modules/geist/dist/fonts/geist-sans/Geist-Regular.woff2); }
+  @font-face { font-family: Geist; font-weight: 500; src: url(../../node_modules/geist/dist/fonts/geist-sans/Geist-Medium.woff2); }
+  @font-face { font-family: GM; font-weight: 600; src: url(../../node_modules/geist/dist/fonts/geist-mono/GeistMono-SemiBold.woff2); }
+
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Geist, sans-serif; color: #f5f5ec;
+    background: radial-gradient(ellipse 1100px 800px at 50% 45%, #2a2516, #0a0804 70%); }
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(#ccff0012 1.6px, transparent 1.6px); background-size: 34px 34px; }
+  .abs { position: absolute; }
+  .center { left: 0; right: 0; text-align: center; }
+  .serif { font-family: IS; font-weight: 400; letter-spacing: -0.02em; line-height: 1; }
+  .serif i { font-style: italic; }
+  #glow { position: absolute; left: 50%; top: 50%; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%;
+    background: radial-gradient(circle, #ccff0040, transparent 62%); }
+  #scene3d { position: absolute; left: 50%; top: 50%; width: 0; height: 0; perspective: 1800px; }
+  #coin { position: absolute; left: -260px; top: -260px; width: 520px; height: 520px; transform-style: preserve-3d; }
+  .layer { position: absolute; inset: 0; border-radius: 50%; }
+  .edge { background: #8fb300; }
+  .face { position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden; overflow: hidden;
+    background: radial-gradient(circle at 35% 30%, #e6ff6a, #ccff00 45%, #a9d400 100%);
+    box-shadow: inset 0 0 0 14px #b8e600, inset 0 0 0 18px #9cc400, inset 0 0 40px #00000033; display: grid; place-items: center; }
+  .face .ring { position: absolute; inset: 44px; border-radius: 50%; border: 6px solid #110e0822; }
+  .face .ticks { position: absolute; inset: 22px; border-radius: 50%;
+    background: repeating-conic-gradient(#110e0818 0 1.2deg, transparent 1.2deg 6deg);
+    -webkit-mask: radial-gradient(circle, transparent 224px, #000 225px); mask: radial-gradient(circle, transparent 224px, #000 225px); }
+  .shine { position: absolute; inset: 0; border-radius: 50%; mix-blend-mode: soft-light;
+    background: linear-gradient(115deg, transparent 30%, #ffffffcc 48%, transparent 62%); }
+  #back { transform: rotateY(180deg); }
+  .ticker { font: 600 150px/1 GM; color: #110e08; letter-spacing: -0.03em; text-shadow: 0 2px 0 #ffffff55, 0 -2px 0 #00000022; }
+  #shadow { position: absolute; left: 50%; top: 50%; width: 460px; height: 60px; margin: 330px 0 0 -230px; border-radius: 50%;
+    background: radial-gradient(ellipse, #000000aa, transparent 70%); }
+  .word { font: 600 46px/1 GeistW; letter-spacing: -0.045em; display: inline-flex; align-items: center; }
+  .word b { font: 600 .42em/1 GeistMonoW; letter-spacing: 0; background: #ccff00; color: #110e08; border-radius: .28em; padding: .22em .34em; margin-left: .22em; }
+  .spark { position: absolute; width: 8px; height: 8px; border-radius: 2px; background: #ccff00; }
+  .pill { display: inline-flex; align-items: center; gap: 12px; border: 1px solid #3a3526; border-radius: 999px; padding: 12px 26px; font: 500 28px GM; letter-spacing: .14em; color: #b7b5a5; }
+  .pill i { width: 12px; height: 12px; border-radius: 50%; background: #ccff00; box-shadow: 0 0 0 7px #ccff0026; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="dots"></div>
+  <div id="sparks"></div>
+  <div id="glow"></div>
+  <div id="shadow"></div>
+
+  <div class="abs" id="brand" style="left:0;right:0;top:80px;display:flex;justify-content:center;align-items:center;gap:14px">
+    <span class="mk" style="width:60px;height:60px;display:inline-block"></span><span class="word">pons<b>ID</b></span>
+  </div>
+
+  <div id="scene3d"><div id="coin"></div></div>
+
+  <h1 class="abs serif" id="left" style="left:150px;top:420px;font-size:150px">Meet</h1>
+  <h1 class="abs serif" id="right" style="right:150px;top:420px;font-size:150px"><i style="color:#ccff00">$PID</i></h1>
+
+  <div class="abs center" id="end" style="top:860px">
+    <p style="font:600 96px/1 GM;letter-spacing:-0.02em">$PID</p>
+  </div>
+  <div class="abs center" id="end2" style="top:985px"><span class="pill"><i></i>COMING SOON · @PonsIDxyz · ponsid.xyz</span></div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const easeInOut = (x) => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const prog = (t, a, d) => clamp((t - a) / d);
+function show(el, t, at, dur = .5, dy = 30) { const p = easeOut(prog(t, at, dur)); el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * dy}px)`; }
+
+const MARK = window.__MARK || "";
+document.querySelector(".mk").innerHTML = MARK.replace('viewBox="0 0 64 64"', 'viewBox="0 0 64 64" width="100%" height="100%"');
+
+// The coin: a stack of discs gives it thickness, with the two faces on top.
+const THICK = 44, LAYERS = 22;
+const ARCH = '<svg viewBox="0 0 64 64" width="300" height="300"><path d="M14 48V36a18 18 0 0 1 36 0v12" fill="none" stroke="#110e08" stroke-width="8" stroke-linecap="round"/><circle cx="32" cy="42.5" r="5.5" fill="#110e08"/></svg>';
+let html = "";
+for (let i = 0; i < LAYERS; i++) {
+  const z = -THICK / 2 + (THICK * i) / (LAYERS - 1);
+  const shade = 120 + Math.round(40 * Math.sin((i / (LAYERS - 1)) * Math.PI));
+  html += `<div class="layer edge" style="transform:translateZ(${z}px);background:rgb(${shade - 20},${shade + 40},0)"></div>`;
+}
+html += `<div class="face" id="front" style="transform:translateZ(${THICK / 2 + 1}px)"><div class="ticks"></div><div class="ring"></div>${ARCH}<div class="shine" id="shine1"></div></div>`;
+html += `<div class="face" id="back" style="transform:rotateY(180deg) translateZ(${THICK / 2 + 1}px)"><div class="ticks"></div><div class="ring"></div><span class="ticker">$PID</span><div class="shine" id="shine2"></div></div>`;
+$("coin").innerHTML = html;
+
+// Floating sparks around the coin.
+const SP = Array.from({ length: 26 }, (_, i) => ({ a: (i * 137.5) % 360, r: 340 + ((i * 53) % 220), s: .5 + ((i * 7) % 10) / 10, d: (i * .37) % 3 }));
+$("sparks").innerHTML = SP.map((_, i) => `<div class="spark" id="sp${i}"></div>`).join("");
+
+const DURATION = 13;
+window.STILLS = [1.2, 2.8, 4.6, 6.0, 8.0, 10.2, 12.4];
+
+function coinAngle(t) {
+  // Fast spin in, land on the logo, flip to $PID, flip back, then idle.
+  if (t < 3) return -1440 * (1 - easeOut(t / 3));
+  if (t < 4.2) return 0;
+  if (t < 5.4) return 180 * easeInOut((t - 4.2) / 1.2);
+  if (t < 7.2) return 180;
+  if (t < 8.4) return 180 + 180 * easeInOut((t - 7.2) / 1.2);
+  return 360 + Math.sin((t - 8.4) * 1.4) * 14;
+}
+
+function render(t) {
+  const rise = easeOut(prog(t, 0, 1.6));
+  const ang = coinAngle(t);
+  const bob = Math.sin(t * 1.6) * 10;
+  const endP = easeInOut(prog(t, 10, 1));
+  const scale = (0.6 + 0.4 * rise) * (1 - 0.28 * endP);
+  const y = (1 - rise) * 500 + bob - endP * 90;
+  $("coin").style.transform = `translateY(${y}px) rotateX(${10 - 4 * endP}deg) rotateY(${ang}deg) scale(${scale})`;
+  $("coin").style.opacity = clamp(t / .4);
+
+  // Moving light across the faces as the coin turns.
+  const sh = ((ang % 360) + 360) % 360;
+  const off = Math.sin((sh / 180) * Math.PI) * 60;
+  $("shine1").style.transform = `translateX(${off}%)`;
+  $("shine2").style.transform = `translateX(${-off}%)`;
+
+  $("glow").style.opacity = .5 + .5 * rise + .15 * Math.sin(t * 2);
+  $("glow").style.transform = `translateY(${-endP * 90}px) scale(${1 - .2 * endP})`;
+  $("shadow").style.opacity = rise * (1 - .5 * endP);
+  $("shadow").style.transform = `translateY(${-endP * 140}px) scaleX(${1 - .3 * endP})`;
+
+  show($("brand"), t, .6, .6, 20);
+  const lr = easeOut(prog(t, 4.6, .6)) * (1 - easeOut(prog(t, 9.6, .5)));
+  $("left").style.opacity = lr; $("left").style.transform = `translateX(${(1 - lr) * -40}px)`;
+  $("right").style.opacity = lr; $("right").style.transform = `translateX(${(1 - lr) * 40}px)`;
+  show($("end"), t, 10.6, .6, 30);
+  show($("end2"), t, 11.2, .6, 20);
+
+  SP.forEach((p, i) => {
+    const el = $("sp" + i);
+    const k = ((t * .25 * p.s + p.d) % 1);
+    const a = (p.a + t * 8 * p.s) * Math.PI / 180;
+    el.style.left = 960 + Math.cos(a) * p.r + "px";
+    el.style.top = 540 + Math.sin(a) * p.r * .55 - k * 120 + "px";
+    el.style.opacity = clamp(t - .8) * Math.sin(k * Math.PI) * .8;
+    el.style.transform = `rotate(${t * 90 * p.s}deg) scale(${.6 + p.s * .6})`;
+  });
+}
+window.render = render;
+window.DURATION = DURATION;
+if (!window.__CAPTURE) {
+  const t0 = performance.now();
+  const loop = (now) => { render(((now - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+} else render(0);
+</script>
+</body>
+</html>
