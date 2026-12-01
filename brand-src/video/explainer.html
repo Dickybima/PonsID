@@ -1,0 +1,274 @@
+<!doctype html>
+<!-- "What is PonsID?" explainer, 1920x1080, 46 s. Drawn by render(t), captured by
+     `node brand-src/video/render.js --src explainer.html --out ponsid-explainer.mp4`. Open in a browser to preview. -->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: GeistW; font-weight: 600; src: url(../../node_modules/geist/dist/fonts/geist-sans/Geist-SemiBold.woff2); }
+  @font-face { font-family: GeistMonoW; font-weight: 600; src: url(../../node_modules/geist/dist/fonts/geist-mono/GeistMono-SemiBold.woff2); }
+  @font-face { font-family: IS; src: url(../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2); }
+  @font-face { font-family: IS; font-style: italic; src: url(../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2); }
+  @font-face { font-family: Geist; font-weight: 400; src: url(../../node_modules/geist/dist/fonts/geist-sans/Geist-Regular.woff2); }
+  @font-face { font-family: Geist; font-weight: 500; src: url(../../node_modules/geist/dist/fonts/geist-sans/Geist-Medium.woff2); }
+  @font-face { font-family: Geist; font-weight: 600; src: url(../../node_modules/geist/dist/fonts/geist-sans/Geist-SemiBold.woff2); }
+  @font-face { font-family: GM; font-weight: 400; src: url(../../node_modules/geist/dist/fonts/geist-mono/GeistMono-Regular.woff2); }
+  @font-face { font-family: GM; font-weight: 600; src: url(../../node_modules/geist/dist/fonts/geist-mono/GeistMono-SemiBold.woff2); }
+
+  :root { --lime: #ccff00; --green: #00a805; --paper: #f5f6f0; --ink: #110e08; --ink2: #4b4a3f; --ink3: #87867a; --line: #e2e4d9; --dline: #3a3526; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Geist, sans-serif; }
+  .scene { position: absolute; inset: 0; opacity: 0; will-change: opacity, transform; }
+  .dark { background: radial-gradient(ellipse 1300px 800px at 50% 15%, #2a2516, #0a0804 70%); color: #f5f5ec; }
+  .light { background: var(--paper); color: var(--ink); }
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(var(--dotc, #ccff0010) 1.6px, transparent 1.6px); background-size: 34px 34px; }
+  .light .dots { --dotc: #110e0812; }
+  .abs { position: absolute; }
+  .center { left: 0; right: 0; text-align: center; }
+  .serif { font-family: IS; font-weight: 400; letter-spacing: -0.02em; line-height: 1; }
+  .serif i { font-style: italic; }
+  .mono { font-family: GM; }
+  .logo { display: flex; align-items: center; gap: 14px; }
+  .mk { display: inline-block; }
+  .word { font: 600 40px/1 GeistW; letter-spacing: -0.045em; display: inline-flex; align-items: center; }
+  .word b { font: 600 .42em/1 GeistMonoW; letter-spacing: 0; background: var(--lime); color: var(--ink); border-radius: .28em; padding: .22em .34em; margin-left: .22em; }
+  .chap { position: absolute; left: 120px; top: 170px; font: 500 26px GM; letter-spacing: .14em; display: flex; align-items: center; gap: 16px; }
+  .chap b { display: inline-grid; place-items: center; width: 60px; height: 42px; border-radius: 10px; background: var(--lime); color: var(--ink); font: 600 24px GM; }
+  .light .chap { color: var(--green); }
+  .dark .chap { color: #b7b5a5; }
+  .h2 { position: absolute; left: 120px; top: 240px; font-size: 120px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 30px; box-shadow: 0 2px 0 #110e0808, 0 40px 80px -30px #110e0855; color: var(--ink); }
+  .dcard { background: #1a1710; border: 1px solid var(--dline); border-radius: 28px; color: #f5f5ec; }
+  .tag { display: inline-flex; align-items: baseline; border-radius: 12px; padding: 6px 14px; font-family: GM; font-weight: 600; white-space: nowrap; }
+  .tag span { font-weight: 400; opacity: .7; }
+  .btn { display: flex; align-items: center; justify-content: center; border-radius: 18px; font: 600 30px Geist; height: 84px; background: var(--lime); color: var(--ink); }
+  .num { display: inline-grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--lime); color: var(--ink); font: 600 30px GM; }
+  .k { font: 500 20px GM; letter-spacing: .12em; color: #7f7c6c; }
+  .tile { position: absolute; width: 380px; height: 400px; padding: 40px; border-radius: 30px; }
+  .tile h3 { font: 400 56px/1.02 IS; letter-spacing: -0.02em; margin-top: 30px; }
+  .tile p { font: 400 26px/1.4 Geist; margin-top: 16px; }
+  .ico { width: 84px; height: 84px; border-radius: 22px; display: grid; place-items: center; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- S1: title -->
+  <section class="scene dark" id="s1">
+    <div class="dots"></div>
+    <div class="abs logo" id="s1logo" style="left:0;right:0;top:230px;justify-content:center"><span class="mk" style="width:96px;height:96px"></span><span class="word" style="font-size:76px">pons<b>ID</b></span></div>
+    <h1 class="abs center serif" id="s1h" style="top:430px;font-size:190px">What is <i style="color:var(--lime)">PonsID?</i></h1>
+    <p class="abs center" id="s1sub" style="top:720px;font:400 40px Geist;color:#b7b5a5">The name service for Robinhood Chain, explained in under a minute.</p>
+  </section>
+
+  <!-- S2: the problem -->
+  <section class="scene dark" id="s2">
+    <div class="dots"></div>
+    <div class="chap"><b>01</b>THE PROBLEM</div>
+    <h2 class="h2 serif" id="s2h">This is a wallet <i style="color:var(--lime)">address.</i></h2>
+    <div class="abs center mono" id="s2hex" style="top:520px;font-size:66px;letter-spacing:.02em"></div>
+    <div class="abs" id="s2pts" style="left:0;right:0;top:700px;display:flex;justify-content:center;gap:28px">
+      <span class="s2p dcard" style="padding:22px 34px;font:500 32px Geist">42 characters</span>
+      <span class="s2p dcard" style="padding:22px 34px;font:500 32px Geist">Impossible to remember</span>
+      <span class="s2p dcard" style="padding:22px 34px;font:500 32px Geist;border-color:#ff6b55;color:#ffb3a6">One wrong character = lost funds</span>
+    </div>
+  </section>
+
+  <!-- S3: the idea -->
+  <section class="scene light" id="s3">
+    <div class="dots"></div>
+    <div class="chap"><b>02</b>THE IDEA</div>
+    <h2 class="h2 serif" id="s3h">One readable name <i style="color:var(--green)">for your wallet.</i></h2>
+    <div class="abs" id="s3map" style="left:0;right:0;top:520px;display:flex;justify-content:center;align-items:center;gap:40px">
+      <span class="card" id="s3name" style="padding:30px 44px;display:flex;align-items:center;gap:22px">
+        <span id="s3av" style="width:86px;height:86px;border-radius:22px;overflow:hidden"></span>
+        <span class="tag" style="font-size:56px;background:#ebffb5;color:#3b5200">nova<span>.pons</span></span>
+      </span>
+      <svg id="s3arrow" width="160" height="40" viewBox="0 0 160 40"><path d="M0 20h140" stroke="#00a805" stroke-width="5" stroke-dasharray="14 10"/><path d="m130 6 20 14-20 14" fill="none" stroke="#00a805" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="card mono" id="s3addr" style="padding:44px 44px;font-size:44px;color:var(--ink2)">0x90F7…5f60</span>
+    </div>
+    <p class="abs center" id="s3sub" style="top:780px;font:400 38px Geist;color:var(--ink2)">Friends send to <b style="color:var(--ink)">nova.pons</b>. Apps show <b style="color:var(--ink)">nova.pons</b>. It points to your wallet.</p>
+  </section>
+
+  <!-- S4: how it works -->
+  <section class="scene light" id="s4">
+    <div class="dots"></div>
+    <div class="chap"><b>03</b>HOW IT WORKS</div>
+    <h2 class="h2 serif" id="s4h">Three steps, <i style="color:var(--green)">all onchain.</i></h2>
+    <div class="abs" style="left:120px;right:120px;top:520px;display:grid;grid-template-columns:repeat(3,1fr);gap:50px">
+      <div class="s4s">
+        <div style="display:flex;align-items:center;gap:22px"><span class="num">1</span><span style="flex:1;height:3px;background:repeating-linear-gradient(90deg,#c9ccbd 0 12px,transparent 12px 22px)"></span></div>
+        <h3 class="serif" style="font-size:78px;margin-top:30px">Search</h3>
+        <p style="font:400 30px/1.4 Geist;color:var(--ink2);margin-top:14px">Type a name at ponsid.xyz and see instantly if it's free.</p>
+      </div>
+      <div class="s4s">
+        <div style="display:flex;align-items:center;gap:22px"><span class="num">2</span><span style="flex:1;height:3px;background:repeating-linear-gradient(90deg,#c9ccbd 0 12px,transparent 12px 22px)"></span></div>
+        <h3 class="serif" style="font-size:78px;margin-top:30px">Claim</h3>
+        <p style="font:400 30px/1.4 Geist;color:var(--ink2);margin-top:14px">Log in with a wallet or email. Pay in USDG or ETH, 1 to 10 years.</p>
+      </div>
+      <div class="s4s">
+        <div style="display:flex;align-items:center;gap:22px"><span class="num">3</span></div>
+        <h3 class="serif" style="font-size:78px;margin-top:30px">Use it</h3>
+        <p style="font:400 30px/1.4 Geist;color:var(--ink2);margin-top:14px">It lands in your wallet as an NFT and becomes your primary name.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- S5: what you get -->
+  <section class="scene dark" id="s5">
+    <div class="dots"></div>
+    <div class="chap"><b>04</b>WHAT YOU GET</div>
+    <h2 class="h2 serif" id="s5h">A name that <i style="color:var(--lime)">works for you.</i></h2>
+    <div class="tile s5t" style="left:120px;top:480px;background:#252e06;color:#ccff00">
+      <div class="ico" style="background:#ccff00"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#110e08" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12h6M12 9v6"/></svg></div>
+      <h3>It's an NFT</h3><p style="color:#e9ffb0">ERC-721 in your wallet. Yours to keep, send or sell.</p>
+    </div>
+    <div class="tile s5t" style="left:540px;top:480px;background:#13283a;color:#8cc4ef">
+      <div class="ico" style="background:#8cc4ef"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#110e08" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
+      <h3>Primary name</h3><p style="color:#cfe6f8">Apps show your name instead of 0x… hex.</p>
+    </div>
+    <div class="tile s5t" style="left:960px;top:480px;background:#351a28;color:#f3a3c6">
+      <div class="ico" style="background:#f3a3c6"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#110e08" stroke-width="2.2"><path d="M5 5h14v14H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></div>
+      <h3>A profile</h3><p style="color:#fbd3e4">A bio stored onchain and a unique avatar.</p>
+    </div>
+    <div class="tile s5t" style="left:1380px;top:480px;background:#34211a;color:#f2b48b">
+      <div class="ico" style="background:#f2b48b"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#110e08" stroke-width="2.2"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg></div>
+      <h3>A market</h3><p style="color:#f9d6bd">Sell your name or buy one from its owner.</p>
+    </div>
+  </section>
+
+  <!-- S6: market -->
+  <section class="scene dark" id="s6">
+    <div class="dots"></div>
+    <div class="chap"><b>05</b>THE MARKET</div>
+    <h2 class="h2 serif" id="s6h">Name and money swap <i style="color:var(--lime)">in one transaction.</i></h2>
+    <div class="abs dcard s6b" style="left:120px;top:560px;width:460px;padding:36px"><div class="k">SELLER</div><div style="font:600 40px GM;margin-top:14px">lists gm.pons</div><div style="font:400 26px Geist;color:#b7b5a5;margin-top:12px">sets a price in ETH, keeps the name in their wallet</div></div>
+    <div class="abs dcard s6b" style="left:730px;top:560px;width:460px;padding:36px;border-color:#ccff00"><div class="k" style="color:#ccff00">BUYER</div><div style="font:600 40px GM;margin-top:14px">pays 12 ETH</div><div style="font:400 26px Geist;color:#b7b5a5;margin-top:12px">no escrow, no middleman, no waiting</div></div>
+    <div class="abs dcard s6b" style="left:1340px;top:560px;width:460px;padding:36px"><div class="k">SAME TRANSACTION</div><div style="font:600 40px GM;margin-top:14px">swap ✓</div><div style="font:400 26px Geist;color:#b7b5a5;margin-top:12px">name → buyer, ETH → seller, 2.5% fee</div></div>
+    <div class="abs s6c" style="left:600px;top:665px;width:110px;height:4px;background:repeating-linear-gradient(90deg,#ccff00 0 10px,transparent 10px 20px)"></div>
+    <div class="abs s6c" style="left:1210px;top:665px;width:110px;height:4px;background:repeating-linear-gradient(90deg,#ccff00 0 10px,transparent 10px 20px)"></div>
+    <p class="abs" id="s6foot" style="left:120px;top:900px;font:400 30px Geist;color:#7f7c6c">A listing ends by itself if the name moves, so old listings can't come back.</p>
+  </section>
+
+  <!-- S7: pricing -->
+  <section class="scene" id="s7" style="background:#eef8dc;color:var(--ink)">
+    <div class="dots" style="--dotc:#00a80514"></div>
+    <div class="chap" style="color:var(--green)"><b>06</b>PRICING</div>
+    <h2 class="h2 serif" id="s7h" style="color:#0c4a0e">Short names cost more. <i style="color:var(--green)">Long ones are free.</i></h2>
+    <div class="abs" style="left:120px;right:120px;top:500px;display:grid;grid-template-columns:repeat(4,1fr);gap:30px">
+      <div class="card s7p" style="padding:40px;text-align:center"><div style="font:500 30px Geist;color:var(--ink2)">3 letters</div><div style="font:600 84px GM;margin-top:14px">$5</div></div>
+      <div class="card s7p" style="padding:40px;text-align:center"><div style="font:500 30px Geist;color:var(--ink2)">4 letters</div><div style="font:600 84px GM;margin-top:14px">$3</div></div>
+      <div class="card s7p" style="padding:40px;text-align:center"><div style="font:500 30px Geist;color:var(--ink2)">5 letters</div><div style="font:600 84px GM;margin-top:14px">$1</div></div>
+      <div class="card s7p" style="padding:40px;text-align:center;background:var(--lime);border-color:var(--lime)"><div style="font:600 30px Geist">6+ letters</div><div style="font:600 84px GM;margin-top:14px">FREE</div></div>
+    </div>
+    <p class="abs center" id="s7sub" style="top:800px;font:400 34px Geist;color:#2f5a1a">Per year · pay in <b>USDG</b> (1 USDG = $1) or <b>ETH</b> · renew anytime, 30-day grace period</p>
+    <p class="abs center" id="s7foot" style="top:870px;font:400 26px Geist;color:#5b7a48">Plus gas · up to 5 names per wallet · from a wallet's 3rd name +$100</p>
+  </section>
+
+  <!-- S8: built on -->
+  <section class="scene dark" id="s8">
+    <div class="dots"></div>
+    <div class="chap"><b>07</b>UNDER THE HOOD</div>
+    <h2 class="h2 serif" id="s8h">Built on <i style="color:var(--lime)">Robinhood Chain.</i></h2>
+    <div class="abs" style="left:120px;right:120px;top:520px;display:grid;grid-template-columns:repeat(3,1fr);gap:30px">
+      <div class="dcard s8c" style="padding:40px"><div class="k">NETWORK</div><div style="font:600 46px GM;margin-top:16px">Chain 4663</div><div style="font:400 28px/1.4 Geist;color:#b7b5a5;margin-top:14px">Robinhood Chain mainnet, gas in ETH.</div></div>
+      <div class="dcard s8c" style="padding:40px"><div class="k">CONTRACTS</div><div style="font:600 46px GM;margin-top:16px">Live onchain</div><div style="font:400 28px/1.4 Geist;color:#b7b5a5;margin-top:14px">Names, profiles and the market are smart contracts. No accounts, no servers holding your name.</div></div>
+      <div class="dcard s8c" style="padding:40px"><div class="k">LOGIN</div><div style="font:600 46px GM;margin-top:16px">Wallet or email</div><div style="font:400 28px/1.4 Geist;color:#b7b5a5;margin-top:14px">MetaMask, Coinbase, Rainbow… or email, with a wallet made for you.</div></div>
+    </div>
+  </section>
+
+  <!-- S9: CTA -->
+  <section class="scene dark" id="s9">
+    <div class="dots" style="--dotc:#ccff0016"></div>
+    <div class="abs logo" id="s9logo" style="left:0;right:0;top:170px;justify-content:center"><span class="mk" style="width:80px;height:80px"></span><span class="word" style="font-size:64px">pons<b>ID</b></span></div>
+    <h1 class="abs center serif" id="s9h" style="top:330px;font-size:190px">Your name, <i style="color:var(--lime)">bridged</i> onchain.</h1>
+    <div class="abs center" id="s9url" style="top:620px"><span style="display:inline-block;padding:24px 52px;border-radius:26px;background:var(--lime);color:var(--ink);font:600 70px GM">ponsid.xyz</span></div>
+    <p class="abs center" id="s9sub" style="top:800px;font:400 36px Geist;color:#b7b5a5">.pons names on Robinhood Chain · <b style="color:var(--lime);font-weight:500">@PonsIDxyz</b></p>
+  </section>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const easeInOut = (x) => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const prog = (t, a, d) => clamp((t - a) / d);
+function show(el, t, at, dur = .5, dy = 30) { const p = easeOut(prog(t, at, dur)); el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * dy}px)`; }
+function pop(el, t, at, dur = .5) { const p = easeOut(prog(t, at, dur)); el.style.opacity = p; el.style.transform = `scale(${.9 + .1 * p})`; }
+function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+const HUES = [160, 172, 190, 210, 38, 12, 280, 330];
+function avatar(label) {
+  const h = hash(label), hue = HUES[h % HUES.length], hue2 = HUES[(h >> 3) % HUES.length];
+  let rects = "";
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) if (((h >> (y * 3 + x + 5)) & 1) === 1) {
+    rects += `<rect x="${4 + x * 4.8}" y="${4 + y * 4.8}" width="4.8" height="4.8" rx="1.2"/>`;
+    if (x < 2) rects += `<rect x="${4 + (4 - x) * 4.8}" y="${4 + y * 4.8}" width="4.8" height="4.8" rx="1.2"/>`;
+  }
+  return `<svg viewBox="0 0 32 32" width="100%" height="100%"><defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue} 70% 55%)"/><stop offset="1" stop-color="hsl(${hue2} 70% 42%)"/></linearGradient></defs><rect width="32" height="32" fill="url(#ga)"/><g fill="#ffffffd9">${rects}</g></svg>`;
+}
+const MARK = window.__MARK || "";
+document.querySelectorAll(".mk").forEach((m) => (m.innerHTML = MARK.replace('viewBox="0 0 64 64"', 'viewBox="0 0 64 64" width="100%" height="100%"')));
+$("s3av").innerHTML = avatar("nova");
+const HEX = "0x90F7c3bA1e2D3f4C5b6A7e8D9f0A1b2C3d4E5f60";
+
+const SCENES = [["s1", 0, 4], ["s2", 4, 9], ["s3", 9, 14.4], ["s4", 14.4, 20.6], ["s5", 20.6, 26.8], ["s6", 26.8, 32.8], ["s7", 32.8, 38.4], ["s8", 38.4, 43], ["s9", 43, 47]];
+const DURATION = 47;
+const X = 0.4;
+window.STILLS = [3, 7.6, 12.8, 19, 25.4, 31.4, 37, 41.8, 46];
+
+function render(t) {
+  for (const [id, a, b] of SCENES) {
+    const el = $(id);
+    const inP = a === 0 ? 1 : easeInOut(prog(t, a - X / 2, X));
+    const outP = b === DURATION ? 1 : 1 - easeInOut(prog(t, b - X / 2, X));
+    const o = Math.min(inP, outP);
+    el.style.opacity = o;
+    el.style.display = o <= 0 ? "none" : "block";
+    el.style.transform = `scale(${1.015 - .015 * inP + (1 - outP) * .02})`;
+  }
+  { const l = t; show($("s1logo"), l, .1, .6, 20); show($("s1h"), l, .5, .7, 40); show($("s1sub"), l, 1.3, .6); }
+  { const l = t - 4;
+    show($("s2h"), l, .2, .7, 40);
+    const n = Math.floor(clamp((l - .8) / 1.4) * HEX.length);
+    $("s2hex").innerHTML = HEX.slice(0, n) + (n < HEX.length ? '<span style="opacity:.5">|</span>' : "");
+    document.querySelectorAll(".s2p").forEach((el, i) => pop(el, l, 2.5 + i * .4, .4)); }
+  { const l = t - 9;
+    show($("s3h"), l, .2, .7, 40);
+    pop($("s3name"), l, .8, .5);
+    const a = easeOut(prog(l, 1.3, .6)); $("s3arrow").style.opacity = a; $("s3arrow").style.transform = `translateX(${(1 - a) * -30}px)`;
+    pop($("s3addr"), l, 1.7, .5);
+    show($("s3sub"), l, 2.4, .6); }
+  { const l = t - 14.4;
+    show($("s4h"), l, .2, .7, 40);
+    document.querySelectorAll(".s4s").forEach((el, i) => show(el, l, .9 + i * .6, .6, 30)); }
+  { const l = t - 20.6;
+    show($("s5h"), l, .2, .7, 40);
+    document.querySelectorAll(".s5t").forEach((el, i) => show(el, l, .8 + i * .35, .6, 40)); }
+  { const l = t - 26.8;
+    show($("s6h"), l, .2, .7, 40);
+    const b = document.querySelectorAll(".s6b"), c = document.querySelectorAll(".s6c");
+    pop(b[0], l, .9, .5); pop(c[0], l, 1.4, .4); pop(b[1], l, 1.6, .5); pop(c[1], l, 2.2, .4); pop(b[2], l, 2.4, .5);
+    const g = easeOut(prog(l, 2.9, .6)) * (0.6 + 0.4 * Math.sin(l * 5));
+    b[2].style.boxShadow = `0 0 ${60 * g}px ${6 * g}px #ccff0033`; b[2].style.borderColor = g > .1 ? "#ccff00" : "";
+    show($("s6foot"), l, 3.4, .6, 10); }
+  { const l = t - 32.8;
+    show($("s7h"), l, .2, .7, 40);
+    document.querySelectorAll(".s7p").forEach((el, i) => pop(el, l, .9 + i * .3, .45));
+    show($("s7sub"), l, 2.4, .6); show($("s7foot"), l, 2.9, .6, 10); }
+  { const l = t - 38.4;
+    show($("s8h"), l, .2, .7, 40);
+    document.querySelectorAll(".s8c").forEach((el, i) => show(el, l, .8 + i * .4, .6, 30)); }
+  { const l = t - 43;
+    show($("s9logo"), l, .1, .6, 20); show($("s9h"), l, .3, .7, 40); pop($("s9url"), l, .9, .6); show($("s9sub"), l, 1.4, .6); }
+}
+window.render = render;
+window.DURATION = DURATION;
+if (!window.__CAPTURE) {
+  const t0 = performance.now();
+  const loop = (now) => { render(((now - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+} else render(0);
+</script>
+</body>
+</html>
