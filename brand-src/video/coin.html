@@ -67,7 +67,7 @@
   <div class="abs center" id="end" style="top:860px">
     <p style="font:600 96px/1 GM;letter-spacing:-0.02em">$PID</p>
   </div>
-  <div class="abs center" id="end2" style="top:985px"><span class="pill"><i></i>COMING SOON · @PonsIDxyz · ponsid.xyz</span></div>
+  <div class="abs center" id="end2" style="top:985px"><span class="pill"><i></i><span id="status">COMING SOON</span> · @PonsIDxyz · ponsid.xyz</span></div>
 </div>
 
 <script>
@@ -78,6 +78,11 @@ const easeInOut = (x) => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Mat
 const prog = (t, a, d) => clamp((t - a) / d);
 function show(el, t, at, dur = .5, dy = 30) { const p = easeOut(prog(t, at, dur)); el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * dy}px)`; }
 
+// ?live (or window.__LIVE) switches the end label from "coming soon" to "live".
+if (window.__LIVE || new URLSearchParams(location.search).has("live")) {
+  $("status").textContent = "LIVE";
+  $("status").style.cssText = "color:#ccff00;font-weight:600";
+}
 const MARK = window.__MARK || "";
 document.querySelector(".mk").innerHTML = MARK.replace('viewBox="0 0 64 64"', 'viewBox="0 0 64 64" width="100%" height="100%"');
 

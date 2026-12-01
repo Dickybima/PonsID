@@ -1,7 +1,7 @@
 // Renders a video page to public/brand/*.mp4 (1920x1080, 30 fps, with a synthesized pad).
 //   node brand-src/video/render.js                              promo.html -> ponsid-promo.mp4
 //   node brand-src/video/render.js --src update.html --out ponsid-update.mp4
-//   add --stills for a few stills only, for checking
+//   add --stills for a few stills only, for checking; --live sets the coin video's end label to LIVE
 const { chromium } = require("playwright");
 const { execFileSync } = require("child_process");
 const fs = require("fs");
@@ -51,7 +51,8 @@ function music(seconds, file) {
   const mark = fs.readFileSync(path.join(root, "public", "icon.svg"), "utf8");
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
-  await p.addInitScript((m) => { window.__CAPTURE = true; window.__MARK = m; }, mark);
+  const live = process.argv.includes("--live");
+  await p.addInitScript(([m, l]) => { window.__CAPTURE = true; window.__MARK = m; window.__LIVE = l; }, [mark, live]);
   await p.goto("file://" + path.join(dir, src));
   await p.evaluate(() => document.fonts.ready);
   const duration = await p.evaluate(() => window.DURATION);
